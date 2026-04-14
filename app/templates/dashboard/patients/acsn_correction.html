@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Koreksi Accession Number - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Koreksi Accession Number{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header/Info -->
+    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg">
+        <h2 class="text-lg font-semibold text-slate-100 mb-2">Perbaikan Accession Number Kosong</h2>
+        <p class="text-slate-400">
+            Halaman ini menampilkan studi yang <b>tidak memiliki Accession Number</b> (kosong).
+            Anda dapat menyalin <b>ID Pasien</b> ke dalam Accession Number untuk memperbaiki data tersebut.
+            Perubahan ini akan diterapkan ke Server Orthanc dan Database Lokal.
+        </p>
+    </div>
+
+    <!-- Alert Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div
+        class="p-4 rounded-lg mb-4 {% if category == 'success' %}bg-green-900/50 text-green-200 border border-green-800{% else %}bg-red-900/50 text-red-200 border border-red-800{% endif %}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Studies Table -->
+    <form action="{{ url_for('dashboard.acsn_batch_fix') }}" method="POST" id="batchForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="flex justify-end mb-4">
+            <button type="submit"
+                class="px-5 py-2.5 bg-primary-600 hover:bg-primary-500 text-white rounded-xl transition-all shadow-lg shadow-primary-900/30 flex items-center gap-2 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                id="btnBatchFix" disabled
+                onclick="return confirm('Apakah Anda yakin ingin menyalin Patient ID ke Accession Number untuk studi yang dipilih?')">
+                <i class="bi bi-clipboard-check"></i>
+                Perbaiki Terpilih (Batch)
+            </button>
+        </div>
+
+        <div class="bg-slate-800 rounded-xl border border-slate-700 shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr
+                            class="bg-slate-700/50 border-b border-slate-700 text-slate-300 text-sm uppercase tracking-wider">
+                            <th class="p-4 w-10 text-center">
+                                <input type="checkbox" id="checkAll"
+                                    class="w-4 h-4 rounded border-slate-600 bg-slate-700 text-primary-600 focus:ring-primary-500 focus:ring-offset-slate-800">
+                            </th>
+                            <th class="p-4 font-semibold">Nama Pasien</th>
+                            <th class="p-4 font-semibold">ID Pasien (Source)</th>
+                            <th class="p-4 font-semibold">Tanggal Studi</th>
+                            <th class="p-4 font-semibold">Modality</th>
+                            <th class="p-4 font-semibold">Study Instance UID</th>
+                            <th class="p-4 font-semibold text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700 text-slate-300">
+                        {% for study in studies %}
+                        <tr class="hover:bg-slate-700/30 transition-colors">
+                            <td class="p-4 text-center">
+                                <input type="checkbox" name="study_ids" value="{{ study.id }}"
+                                    class="study-checkbox w-4 h-4 rounded border-slate-600 bg-slate-700 text-primary-600 focus:ring-primary-500 focus:ring-offset-slate-800">
+                            </td>
+                            <td class="p-4 font-medium text-slate-100">{{ study.patient_name or '-' }}</td>
+                            <td class="p-4">{{ study.patient_id }}</td>
+                            <td class="p-4">{{ study.study_date.strftime('%d-%m-%Y') if study.study_date else '-' }}
+                            </td>
+                            <td class="p-4"><span class="px-2 py-1 rounded bg-slate-700 text-xs font-bold">{{
+                                    study.modality or '?' }}</span></td>
+                            <td class="p-4 font-mono text-xs text-slate-500 truncate max-w-xs">{{
+                                study.study_instance_uid }}</td>
+                            <td class="p-4 text-right">
+                                <!-- Individual Action (still useful) -->
+                                <button type="button"
+                                    class="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors text-xs font-medium flex items-center gap-2 ml-auto"
+                                    onclick="if(confirm('Correction for single item?')) { this.closest('tr').querySelector('.study-checkbox').checked = true; document.getElementById('batchForm').submit(); }">
+                                    <i class="bi bi-clipboard-plus"></i>
+                                    Single Fix
+                                </button>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="p-8 text-center text-slate-500">
+                                <div class="flex flex-col items-center justify-center gap-2">
+                                    <i class="bi bi-check-circle-fill text-4xl text-green-500/50"></i>
+                                    <p>Tidak ada studi tanpa Accession Number.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkAll = document.getElementById('checkAll');
+        const checkboxes = document.querySelectorAll('.study-checkbox');
+        const btnBatch = document.getElementById('btnBatchFix');
+
+        function updateBatchButton() {
+            const checked = document.querySelectorAll('.study-checkbox:checked').length;
+            btnBatch.disabled = checked === 0;
+            if (checked > 0) {
+                btnBatch.innerHTML = `<i class="bi bi-clipboard-check"></i> Perbaiki ${checked} Terpilih (Batch)`;
+            } else {
+                btnBatch.innerHTML = `<i class="bi bi-clipboard-check"></i> Perbaiki Terpilih (Batch)`;
+            }
+        }
+
+        if (checkAll) {
+            checkAll.addEventListener('change', function () {
+                checkboxes.forEach(cb => cb.checked = checkAll.checked);
+                updateBatchButton();
+            });
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', updateBatchButton);
+        });
+    });
+</script>
+{% endblock %}

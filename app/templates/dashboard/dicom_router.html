@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}DICOM Router Satu Sehat - DokterTeknoRIS{% endblock %}
+{% block page_title %}DICOM Router Satu Sehat{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Info -->
+    <div
+        class="bg-gradient-to-r from-primary-600 to-primary-700 rounded-xl p-6 text-white shadow-lg border border-primary-500/20">
+        <div class="flex items-start justify-between">
+            <div>
+                <h2 class="text-2xl font-bold mb-2">DICOM Router Kemkes Satu Sehat</h2>
+                <p class="text-primary-100">Integrasi pengiriman data DICOM ke sistem Satu Sehat Kementerian Kesehatan
+                </p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium">Production</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center border border-blue-500/20">
+                    <i class="bi bi-hdd-network text-blue-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400">Status Orthanc</p>
+                    <p class="text-lg font-semibold text-slate-100" id="orthancStatus">Checking...</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center border border-emerald-500/20">
+                    <i class="bi bi-cloud-check text-emerald-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400">DICOM Router</p>
+                    <p class="text-lg font-semibold text-slate-100" id="routerStatus">Not Configured</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center border border-purple-500/20">
+                    <i class="bi bi-send-check text-purple-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400">Total Terkirim</p>
+                    <p class="text-lg font-semibold text-slate-100" id="totalSent">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Configuration Info -->
+    <div class="bg-slate-800 rounded-lg border border-slate-700 shadow-sm">
+        <div class="border-b border-slate-700 px-6 py-4">
+            <h3 class="text-lg font-semibold text-slate-100 flex items-center gap-2">
+                <i class="bi bi-info-circle text-primary-500"></i>
+                Konfigurasi Aktif
+            </h3>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                    <p class="text-xs text-slate-400 mb-1">DICOM Router Container</p>
+                    <p class="text-lg font-semibold text-slate-100">dicom-router</p>
+                    <p class="text-xs text-slate-500 mt-1">Docker container (localhost)</p>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                    <p class="text-xs text-slate-400 mb-1">Orthanc Modality Name</p>
+                    <p class="text-lg font-semibold text-slate-100">{{ satusehat_config.dicom_aet }}</p>
+                    <p class="text-xs text-slate-500 mt-1">Registered in Orthanc</p>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                    <p class="text-xs text-slate-400 mb-1">AE Title</p>
+                    <p class="text-lg font-semibold text-slate-100">{{ satusehat_config.dicom_aet }}</p>
+                    <p class="text-xs text-slate-500 mt-1">Application Entity Title</p>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                    <p class="text-xs text-slate-400 mb-1">Port</p>
+                    <p class="text-lg font-semibold text-slate-100">{{ satusehat_config.dicom_port }}</p>
+                    <p class="text-xs text-slate-500 mt-1">DICOM protocol port</p>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                    <p class="text-xs text-slate-400 mb-1">Organization ID</p>
+                    <p class="text-lg font-semibold text-slate-100">{{ satusehat_config.org_id }}</p>
+                    <p class="text-xs text-slate-500 mt-1">Satu Sehat Organization</p>
+                </div>
+                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                    <p class="text-xs text-slate-400 mb-1">Web Interface</p>
+                    <p class="text-lg font-semibold text-slate-100">
+                        <a href="http://localhost:8085" target="_blank" class="text-primary-400 hover:text-primary-300">
+                            localhost:8085 <i class="bi bi-box-arrow-up-right text-sm"></i>
+                        </a>
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">DICOM Router dashboard</p>
+                </div>
+            </div>
+
+            <div class="mt-6 bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+                <div class="flex gap-3">
+                    <i class="bi bi-info-circle text-blue-400 text-xl flex-shrink-0"></i>
+                    <div class="text-sm text-blue-300">
+                        <p class="font-medium mb-1 text-blue-200">Cara Penggunaan</p>
+                        <ol class="list-decimal list-inside space-y-1">
+                            <li>DICOM Router sudah running sebagai Docker container</li>
+                            <li>Modality <code class="bg-blue-900/30 px-1 rounded">DCMROUTER</code> sudah terdaftar di
+                                Orthanc</li>
+                            <li>Gunakan halaman "Kirim ke Dicom Router" untuk mengirim studies</li>
+                            <li>Monitor logs di bawah untuk melihat aktivitas real-time</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DICOM Router Logs Section -->
+    <div class="bg-slate-800 rounded-lg border border-slate-700 shadow-sm">
+        <div class="border-b border-slate-700 px-6 py-4 flex justify-content-between align-items-center">
+            <h3 class="text-lg font-semibold text-slate-100 flex items-center gap-2">
+                <i class="bi bi-terminal text-primary-500"></i>
+                DICOM Router Logs (Real-time)
+            </h3>
+            <button onclick="loadLogs()"
+                class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium py-1.5 px-3 rounded-lg transition-colors flex items-center gap-2 border border-slate-600 text-sm">
+                <i class="bi bi-arrow-clockwise"></i>
+                Refresh
+            </button>
+        </div>
+        <div class="p-6">
+            <div class="bg-slate-950 rounded-lg p-4 font-mono text-sm max-h-96 overflow-y-auto border border-slate-700"
+                id="logs-container">
+                <div class="text-slate-500">
+                    <span
+                        class="inline-block animate-spin rounded-full h-4 w-4 border-b-2 border-primary-500 mr-2"></span>
+                    Loading logs...
+                </div>
+            </div>
+            <div class="mt-3 flex items-center gap-2 text-xs text-slate-500">
+                <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                <span>Auto-refresh every 5 seconds</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"
+    class="fixed bottom-4 right-4 bg-slate-800 border border-slate-700 rounded-lg shadow-xl p-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50 max-w-md">
+    <div class="flex items-start gap-3">
+        <div id="toastIcon" class="flex-shrink-0"></div>
+        <div class="flex-1">
+            <p id="toastTitle" class="font-semibold text-slate-100 mb-1"></p>
+            <p id="toastMessage" class="text-sm text-slate-400"></p>
+        </div>
+        <button onclick="hideToast()" class="text-slate-500 hover:text-slate-300 transition-colors">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Toast notification functions
+    function showToast(type, title, message) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toastIcon');
+        const toastTitle = document.getElementById('toastTitle');
+        const toastMessage = document.getElementById('toastMessage');
+
+        const icons = {
+            success: '<i class="bi bi-check-circle-fill text-emerald-500 text-xl"></i>',
+            error: '<i class="bi bi-x-circle-fill text-red-500 text-xl"></i>',
+            info: '<i class="bi bi-info-circle-fill text-blue-500 text-xl"></i>',
+            warning: '<i class="bi bi-exclamation-triangle-fill text-amber-500 text-xl"></i>'
+        };
+
+        icon.innerHTML = icons[type] || icons.info;
+        toastTitle.textContent = title;
+        toastMessage.textContent = message;
+
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => hideToast(), 5000);
+    }
+
+    function hideToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    const ROUTER_AET = "{{ satusehat_config.dicom_aet }}";
+
+    // Check Orthanc status on page load
+    async function checkOrthancStatus() {
+        try {
+            const response = await fetch('/api/v1/orthanc/system', {
+                credentials: 'same-origin'
+            });
+            if (response.ok) {
+                document.getElementById('orthancStatus').textContent = 'Connected';
+                document.getElementById('orthancStatus').classList.remove('text-slate-100');
+                document.getElementById('orthancStatus').classList.add('text-emerald-400');
+
+                // If Orthanc is up, check Router registration
+                checkRouterStatus();
+            } else {
+                document.getElementById('orthancStatus').textContent = 'Disconnected';
+                document.getElementById('orthancStatus').classList.remove('text-slate-100');
+                document.getElementById('orthancStatus').classList.add('text-red-400');
+            }
+        } catch (error) {
+            document.getElementById('orthancStatus').textContent = 'Error';
+            document.getElementById('orthancStatus').classList.remove('text-slate-100');
+            document.getElementById('orthancStatus').classList.add('text-red-400');
+        }
+    }
+
+    // Check Router Status (is it registered in Orthanc?)
+    async function checkRouterStatus() {
+        try {
+            const response = await fetch('/api/v1/modalities/list', {
+                credentials: 'same-origin'
+            });
+            if (response.ok) {
+                const modalities = await response.json();
+                // Check if our router AET is in the keys
+                if (modalities && modalities.includes(ROUTER_AET)) {
+                    document.getElementById('routerStatus').textContent = 'Active';
+                    document.getElementById('routerStatus').classList.remove('text-slate-100');
+                    document.getElementById('routerStatus').classList.add('text-emerald-400');
+                } else {
+                    document.getElementById('routerStatus').textContent = 'Not Registered';
+                    document.getElementById('routerStatus').classList.remove('text-slate-100');
+                    document.getElementById('routerStatus').classList.add('text-amber-400');
+                }
+            }
+        } catch (error) {
+            console.error('Error checking router status:', error);
+        }
+    }
+
+    // Load DICOM Router logs
+    async function loadLogs() {
+        try {
+            const response = await fetch('/api/v1/dicom-router/logs?lines=50', {
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch logs');
+            }
+
+            const data = await response.json();
+            const logsContainer = document.getElementById('logs-container');
+            logsContainer.innerHTML = '';
+
+            if (data.success && data.logs && data.logs.length > 0) {
+                data.logs.forEach(line => {
+                    const div = document.createElement('div');
+                    div.className = 'py-0.5';
+
+                    // Color code based on log level
+                    const lower = line.toLowerCase();
+                    if (lower.startsWith('info:') || lower.startsWith('i:')) {
+                        div.className += ' text-emerald-400';
+                    } else if (lower.startsWith('error:') || lower.startsWith('e:') || lower.startsWith('traceback')) {
+                        div.className += ' text-red-400';
+                    } else if (lower.startsWith('warning:') || lower.startsWith('warn:') || lower.startsWith('w:')) {
+                        div.className += ' text-amber-400';
+                    } else if (lower.startsWith('debug:') || lower.startsWith('d:')) {
+                        div.className += ' text-sky-400';
+                    } else {
+                        div.className += ' text-slate-400';
+                    }
+
+                    div.textContent = line;
+                    logsContainer.appendChild(div);
+                });
+
+                // Auto-scroll to bottom
+                logsContainer.scrollTop = logsContainer.scrollHeight;
+            } else {
+                logsContainer.innerHTML = '<div class="text-slate-500">No logs available</div>';
+            }
+        } catch (error) {
+            console.error('Error loading logs:', error);
+            document.getElementById('logs-container').innerHTML =
+                '<div class="text-red-400">Error loading logs: ' + error.message + '</div>';
+        }
+    }
+
+    // Initialize
+    checkOrthancStatus();
+    loadLogs();
+
+    // Auto-refresh logs every 5 seconds
+    setInterval(loadLogs, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,406 @@
+{% extends "base.html" %}
+
+{% block title %}Konfigurasi PACS - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Konfigurasi PACS (Remote Modalities){% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Actions -->
+    <div class="flex justify-between items-center">
+        <div>
+            <p class="text-slate-400 text-sm">Kelola konfigurasi PACS luar untuk Transfer/Query-Retrieve</p>
+        </div>
+        <button onclick="openAddModal()"
+            class="bg-primary-600 hover:bg-primary-500 text-white font-medium py-2.5 px-5 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-primary-900/50">
+            <i class="bi bi-plus-circle"></i>
+            Tambah PACS
+        </button>
+    </div>
+
+    <!-- Modalities Table -->
+    <div class="card-dark rounded-xl shadow-lg overflow-hidden">
+        <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+            <h3 class="font-semibold text-slate-100">Daftar PACS Terkonfigurasi</h3>
+            <span id="totalCount" class="text-sm text-slate-400"></span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+                        <th class="p-4 font-medium border-b border-slate-700">AE Title</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Nama</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Host</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Port</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Deskripsi</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Status</th>
+                        <th class="p-4 font-medium border-b border-slate-700 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="modalitiesBody" class="text-sm divide-y divide-slate-700 text-slate-300">
+                    <tr id="loadingRow">
+                        <td colspan="7" class="p-8 text-center text-slate-500">
+                            <i class="bi bi-arrow-repeat animate-spin text-2xl"></i>
+                            <p class="mt-2">Memuat data...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div id="modalityModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-800 rounded-xl shadow-2xl max-w-lg w-full border border-slate-700">
+        <div class="p-6 border-b border-slate-700 flex justify-between items-center">
+            <h3 id="modalTitle" class="text-lg font-semibold text-slate-100">Tambah PACS</h3>
+            <button onclick="closeModal()" class="text-slate-400 hover:text-white transition-colors">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+
+        <form id="modalityForm" onsubmit="saveModality(event)" class="p-6 space-y-4">
+            <input type="hidden" id="modalityId" value="">
+
+            <div class="space-y-1">
+                <label class="text-sm font-medium text-slate-300">AE Title <span class="text-red-400">*</span></label>
+                <input type="text" id="aet" name="aet" required maxlength="16"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500 uppercase"
+                    placeholder="PACS01">
+                <p class="text-xs text-slate-500">Maksimal 16 karakter, akan otomatis uppercase</p>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-sm font-medium text-slate-300">Nama <span class="text-red-400">*</span></label>
+                <input type="text" id="name" name="name" required
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500"
+                    placeholder="PACS Rumah Sakit A">
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-300">Host/IP <span
+                            class="text-red-400">*</span></label>
+                    <input type="text" id="host" name="host" required
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500"
+                        placeholder="192.168.1.100">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-300">Port <span class="text-red-400">*</span></label>
+                    <input type="number" id="port" name="port" required min="1" max="65535" value="104"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <label class="text-sm font-medium text-slate-300">Deskripsi</label>
+                <textarea id="description" name="description" rows="2"
+                    class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500"
+                    placeholder="Keterangan tambahan (opsional)"></textarea>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <input type="checkbox" id="is_active" name="is_active" checked
+                    class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-700 rounded focus:ring-primary-500">
+                <label for="is_active" class="text-sm font-medium text-slate-300">Aktif</label>
+            </div>
+
+            <div class="flex gap-3 pt-4">
+                <button type="button" onclick="closeModal()"
+                    class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                    Batal
+                </button>
+                <button type="submit" id="submitBtn"
+                    class="flex-1 bg-primary-600 hover:bg-primary-500 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                    Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-800 rounded-xl shadow-2xl max-w-md w-full border border-slate-700">
+        <div class="p-6">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 bg-red-900/30 rounded-full flex items-center justify-center">
+                    <i class="bi bi-exclamation-triangle text-red-400 text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-slate-100">Hapus PACS?</h3>
+                    <p class="text-sm text-slate-400 mt-1">Tindakan ini tidak dapat dibatalkan</p>
+                </div>
+            </div>
+            <p class="text-slate-300 mb-6">
+                Apakah Anda yakin ingin menghapus PACS <span id="deleteModalityName"
+                    class="font-semibold text-primary-400"></span>?
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()"
+                    class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                    Batal
+                </button>
+                <button onclick="confirmDelete()" id="confirmDeleteBtn"
+                    class="flex-1 bg-red-600 hover:bg-red-500 text-white font-medium py-2.5 px-4 rounded-lg transition-colors">
+                    Hapus
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="fixed bottom-6 right-6 z-50 hidden">
+    <div class="bg-slate-800 border border-slate-700 rounded-lg shadow-2xl p-4 flex items-center gap-3 min-w-[300px]">
+        <i id="toastIcon" class="text-2xl"></i>
+        <p id="toastMessage" class="text-slate-100 flex-1"></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let modalities = [];
+    let editingId = null;
+    let deletingId = null;
+
+    // Load modalities on page load
+    document.addEventListener('DOMContentLoaded', () => {
+        loadModalities();
+    });
+
+    async function loadModalities() {
+        try {
+            const resp = await fetch('/api/v1/dicom-modalities');
+            const data = await resp.json();
+
+            if (data.success) {
+                modalities = data.data;
+                renderModalities();
+            } else {
+                showToast('error', 'Gagal memuat data PACS');
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('error', 'Terjadi kesalahan saat memuat data');
+        }
+    }
+
+    function renderModalities() {
+        const tbody = document.getElementById('modalitiesBody');
+        const totalCount = document.getElementById('totalCount');
+
+        if (modalities.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="p-8 text-center text-slate-500 italic">
+                        Belum ada PACS terkonfigurasi. Klik "Tambah PACS" untuk menambahkan.
+                    </td>
+                </tr>`;
+            totalCount.textContent = '';
+            return;
+        }
+
+        totalCount.textContent = `Total: ${modalities.length} PACS`;
+
+        tbody.innerHTML = modalities.map(m => `
+            <tr class="hover:bg-slate-800/50 transition-colors">
+                <td class="p-4">
+                    <span class="bg-slate-700 px-2 py-1 rounded text-xs font-mono font-semibold">${m.aet}</span>
+                </td>
+                <td class="p-4 font-medium text-slate-200">${m.name}</td>
+                <td class="p-4 font-mono text-sm">${m.host}</td>
+                <td class="p-4 font-mono text-sm">${m.port}</td>
+                <td class="p-4 text-slate-400 text-sm">${m.description || '-'}</td>
+                <td class="p-4">
+                    ${m.is_active
+                ? '<span class="bg-emerald-900/30 text-emerald-400 px-2 py-1 rounded text-xs font-medium">Aktif</span>'
+                : '<span class="bg-slate-700 text-slate-400 px-2 py-1 rounded text-xs font-medium">Nonaktif</span>'}
+                </td>
+                <td class="p-4 text-right">
+                    <div class="flex items-center justify-end gap-2">
+                        <button onclick="testConnection(${m.id})" title="Test Koneksi"
+                            class="p-2 text-blue-400 hover:bg-blue-900/30 rounded-lg transition-colors">
+                            <i class="bi bi-wifi"></i>
+                        </button>
+                        <button onclick="editModality(${m.id})" title="Edit"
+                            class="p-2 text-primary-400 hover:bg-primary-900/30 rounded-lg transition-colors">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button onclick="deleteModality(${m.id})" title="Hapus"
+                            class="p-2 text-red-400 hover:bg-red-900/30 rounded-lg transition-colors">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function openAddModal() {
+        editingId = null;
+        document.getElementById('modalTitle').textContent = 'Tambah PACS';
+        document.getElementById('modalityForm').reset();
+        document.getElementById('modalityId').value = '';
+        document.getElementById('is_active').checked = true;
+        document.getElementById('modalityModal').classList.remove('hidden');
+    }
+
+    function editModality(id) {
+        const modality = modalities.find(m => m.id === id);
+        if (!modality) return;
+
+        editingId = id;
+        document.getElementById('modalTitle').textContent = 'Edit PACS';
+        document.getElementById('modalityId').value = id;
+        document.getElementById('aet').value = modality.aet;
+        document.getElementById('name').value = modality.name;
+        document.getElementById('host').value = modality.host;
+        document.getElementById('port').value = modality.port;
+        document.getElementById('description').value = modality.description || '';
+        document.getElementById('is_active').checked = modality.is_active;
+        document.getElementById('modalityModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+        document.getElementById('modalityModal').classList.add('hidden');
+        editingId = null;
+    }
+
+    async function saveModality(e) {
+        e.preventDefault();
+
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Menyimpan...';
+
+        const formData = {
+            aet: document.getElementById('aet').value.trim().toUpperCase(),
+            name: document.getElementById('name').value.trim(),
+            host: document.getElementById('host').value.trim(),
+            port: parseInt(document.getElementById('port').value),
+            description: document.getElementById('description').value.trim(),
+            is_active: document.getElementById('is_active').checked
+        };
+
+        try {
+            const url = editingId
+                ? `/api/v1/dicom-modalities/${editingId}`
+                : '/api/v1/dicom-modalities';
+            const method = editingId ? 'PUT' : 'POST';
+
+            const resp = await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            const data = await resp.json();
+
+            if (data.success) {
+                showToast('success', data.message);
+                closeModal();
+                loadModalities();
+            } else {
+                showToast('error', data.message);
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('error', 'Terjadi kesalahan saat menyimpan');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Simpan';
+        }
+    }
+
+    function deleteModality(id) {
+        const modality = modalities.find(m => m.id === id);
+        if (!modality) return;
+
+        deletingId = id;
+        document.getElementById('deleteModalityName').textContent = modality.name;
+        document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+        deletingId = null;
+    }
+
+    async function confirmDelete() {
+        if (!deletingId) return;
+
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Menghapus...';
+
+        try {
+            const resp = await fetch(`/api/v1/dicom-modalities/${deletingId}`, {
+                method: 'DELETE'
+            });
+
+            const data = await resp.json();
+
+            if (data.success) {
+                showToast('success', data.message);
+                closeDeleteModal();
+                loadModalities();
+            } else {
+                showToast('error', data.message);
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('error', 'Terjadi kesalahan saat menghapus');
+        } finally {
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = 'Hapus';
+        }
+    }
+
+    async function testConnection(id) {
+        showToast('info', 'Menguji koneksi...');
+
+        try {
+            const resp = await fetch(`/api/v1/dicom-modalities/${id}/test`, {
+                method: 'POST'
+            });
+
+            const data = await resp.json();
+
+            if (data.success) {
+                showToast('success', data.message);
+            } else {
+                showToast('error', data.message);
+            }
+        } catch (e) {
+            console.error(e);
+            showToast('error', 'Terjadi kesalahan saat menguji koneksi');
+        }
+    }
+
+    function showToast(type, message) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toastIcon');
+        const msg = document.getElementById('toastMessage');
+
+        const icons = {
+            success: 'bi-check-circle-fill text-emerald-400',
+            error: 'bi-x-circle-fill text-red-400',
+            info: 'bi-info-circle-fill text-blue-400'
+        };
+
+        icon.className = `text-2xl ${icons[type] || icons.info}`;
+        msg.textContent = message;
+
+        toast.classList.remove('hidden');
+
+        setTimeout(() => {
+            toast.classList.add('hidden');
+        }, 4000);
+    }
+</script>
+{% endblock %}

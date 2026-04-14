@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  dicom-router:
+    image: registry.dto.kemkes.go.id/pub/dicom-router:latest
+    container_name: dicom-router
+    restart: always
+    ports:
+      - "11112:11112" # DICOM protocol port
+      - "8080:8080" # Web interface port
+    environment:
+      - ORG_ID=${SATUSEHAT_ORG_ID}
+      - CLIENT=${SATUSEHAT_CLIENT_ID}
+      - SECRET=${SATUSEHAT_CLIENT_SECRET}
+      - URL=https://api-satusehat.kemkes.go.id
+      - AE_TITLE=${DICOM_ROUTER_AET:-DCMROUTER}
+      - DICOM_ROUTER_AET=${DICOM_ROUTER_AET:-DCMROUTER}
+      - DICOM_ROUTER_HOST=${DICOM_ROUTER_HOST:-dicom-router}
+      - DICOM_ROUTER_PORT=${DICOM_ROUTER_PORT:-11112}
+    volumes:
+      - ./dicom-router/data:/app/data
+      - ./dicom-router/logs:/app/logs
+      - ./dicom-router/config:/app/config
+    networks:
+      - dicom-network
+      - ris-network
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '1.0'
+        reservations:
+          memory: 512M
+          cpus: '0.5'
+
+networks:
+  dicom-network:
+    external: true
+    name: dokterteknoris_dicom-network
+  ris-network:
+    external: true
+    name: dokterteknoris_ris-network

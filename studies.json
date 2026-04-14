@@ -1,0 +1,200 @@
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202512180003",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.13280168819428847571741388760432340428",
+         "StudyTime" : "131232"
+      },
+      "ParentPatient" : "edefa90a-43bd34b5-0fb84705-1d54849f-cc085227",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20200508",
+         "PatientID" : "068489",
+         "PatientName" : "ATHALLAH^JAYA^AZHARI^(KAMAR^:^ROSE4^BED^B,^ROSEMARY^4)",
+         "PatientSex" : "M"
+      },
+      "Series" : [ "84cde0c4-995a410d-01b015e0-9a292f14-7457c52f" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fe9240d8-86179052-5b355a76-010cd1d4-213c3aaa",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131252",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202509010001",
+         "StudyDate" : "20250901",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202509010001",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.51639951770263906279722178130531153806",
+         "StudyTime" : "131252"
+      },
+      "ParentPatient" : "b31828df-e1432f74-616f7de8-f1f91f24-56727dfd",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "19670401",
+         "PatientID" : "018876",
+         "PatientName" : "ENDANG^KUSMAWATI^(KAMAR^:^CRB^BED^3,^CHRYSANT^B)",
+         "PatientSex" : "F"
+      },
+      "Series" : [ "17d8088c-959a3a48-dee832c7-7396b152-db4004f9" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fe98bf14-e5f4d995-11fbdb82-851d649d-13afbbd0",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131232",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202512160001",
+         "StudyDate" : "20251216",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202512160001",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.36810171915716849276767121901221421541",
+         "StudyTime" : "131232"
+      },
+      "ParentPatient" : "c0d7dce3-56fe953a-01012227-71f914ea-384d9773",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20240320",
+         "PatientID" : "068462",
+         "PatientName" : "ZHIANDRA^AULIA^RAFFASYA^(KAMAR^:^K0000087,^CRHYSANT A 1)",
+         "PatientSex" : "M"
+      },
+      "Series" : [ "b04ee350-28781ef8-7d352b63-2fc177cf-4ac53816" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fec44c27-b6ba3cbd-f2f527f4-904c06b8-f68c5628",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131240",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202511080001",
+         "StudyDate" : "20251108",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202511080001",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.10849868561630011398829372509060695710",
+         "StudyTime" : "131240"
+      },
+      "ParentPatient" : "55ba18f4-effc5c78-e8a62808-326195e7-f63327b5",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20250712",
+         "PatientID" : "068167",
+         "PatientName" : "BERLIN^MIKAILA^MUSYAFA^(KAMAR^:^AGC5^ISO^A,^AGLONEMA C 5)",
+         "PatientSex" : "F"
+      },
+      "Series" : [ "c858145e-c726265b-62071ca6-4d257401-beb95f80" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fee790d2-1eafe3ad-b460f234-817f89b1-e9e27a30",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131310",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202503200002",
+         "StudyDate" : "20250320",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202503200002",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.72020176465823909640245550787871206823",
+         "StudyTime" : "131309"
+      },
+      "ParentPatient" : "e43f447e-7b4e3c1f-00b12c58-ac87fb6b-c792e946",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20240119",
+         "PatientID" : "066243",
+         "PatientName" : "NAHLA^NAZIHA^^(KAMAR^:^AGB^BED^5,^AGLONEMA^B)",
+         "PatientSex" : "F"
+      },
+      "Series" : [ "b32f298c-8ec5daa4-3149bc65-442915f3-4ad3b0a2" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fef0d497-50213842-43f366ab-41f04a8e-753f518b",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131302",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202506200001",
+         "StudyDate" : "20250620",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202506200001",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.40030183763243751990444629413507724694",
+         "StudyTime" : "131302"
+      },
+      "ParentPatient" : "1570130c-1397e8d9-a5fab9dd-fd7aa761-9e3a274b",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20210315",
+         "PatientID" : "067008",
+         "PatientName" : "AISYAH^KAMILA^SUPANDI^(KAMAR^:^CRB^BED^6,^CRHYSANT B 6)",
+         "PatientSex" : "F"
+      },
+      "Series" : [ "8ea19d93-1635e7c4-27becd3f-3ead82b6-2adc855f" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fef9cc81-5fc77670-e6b88c23-bdc10b4e-f7d80287",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131231",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202512180001",
+         "StudyDate" : "20251218",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202512180001",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.61765881316062483076556485036792618401",
+         "StudyTime" : "131231"
+      },
+      "ParentPatient" : "9e7d443e-52fec1f2-65d06fcd-ec59da04-c67c1190",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20191119",
+         "PatientID" : "067695",
+         "PatientName" : "DAVIRA^AYUNINDYA^(KAMAR^:^CRB^BED^6,^CRHYSANT B 6)",
+         "PatientSex" : "F"
+      },
+      "Series" : [ "c929650a-94a33fec-76b25f4d-9a910543-6d22dafe" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "fefecd89-108570e8-c42f8b7b-a3b17582-e25faebb",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131307",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202504220002",
+         "StudyDate" : "20250422",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202504220002",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.77392315592561603082881581974207802950",
+         "StudyTime" : "131307"
+      },
+      "ParentPatient" : "236ce196-3570ef06-c857d7a1-c58437aa-6a6a6a1e",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20200620",
+         "PatientID" : "066515",
+         "PatientName" : "ANDARA^AYUNINGTYAS^ZULKARNAEN^(KAMAR^:^AGC4^BED^A,^AGLONEMA C 4)",
+         "PatientSex" : "F"
+      },
+      "Series" : [ "706cc444-7ce63e56-6a36a82c-a0a349e4-6ec552c7" ],
+      "Type" : "Study"
+   },
+   {
+      "ID" : "ff3de850-d14431cd-f8f2229e-3143e1ef-fa2427f4",
+      "IsStable" : true,
+      "Labels" : [],
+      "LastUpdate" : "20260104T131252",
+      "MainDicomTags" : {
+         "AccessionNumber" : "PR202509010004",
+         "StudyDate" : "20250901",
+         "StudyDescription" : "Radiology Image Import",
+         "StudyID" : "PR202509010004",
+         "StudyInstanceUID" : "1.2.826.0.1.3680043.8.498.10010409974347956206997163287001395483",
+         "StudyTime" : "131252"
+      },
+      "ParentPatient" : "681654e6-c14bd301-ef4ddb81-78a8d031-fd7dfa2c",
+      "PatientMainDicomTags" : {
+         "PatientBirthDate" : "20240311",
+         "PatientID" : "062034",
+         "PatientName" : "ELSHAKA^RAEES^NALA^(KAMAR^:^AGC2^BED^A,^AGLONEMA^C^2)",
+         "PatientSex" : "M"
+      },
+      "Series" : [ "9f6f07bb-02be3653-80ca7fe6-ef526e90-e3647f4b" ],
+      "Type" : "Study"
+   }
+]

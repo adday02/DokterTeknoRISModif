@@ -1,0 +1,763 @@
+{% extends "base.html" %}
+
+{% block title %}Transfer Data (Query/Retrieve) - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Transfer Data (Query/Retrieve){% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Search Card -->
+    <div class="card-dark rounded-xl p-6 shadow-lg">
+        <h2 class="text-lg font-semibold mb-4 text-slate-100 flex items-center gap-2">
+            <i class="bi bi-search text-primary-400"></i>
+            Cari Data di PACS Luar (Remote Modality)
+        </h2>
+
+        <form id="searchForm" onsubmit="handleSearch(event)" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Modality Select -->
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-400">Source Modality (PACS)</label>
+                    <select id="modality" name="modality" required
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                        <option value="">Pilih PACS...</option>
+                        <!-- Options filled via JS -->
+                    </select>
+                </div>
+
+                <!-- Accession Number -->
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-400">Accession Number</label>
+                    <input type="text" name="accession_number" placeholder="No. Akses..."
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                </div>
+
+                <!-- Patient ID -->
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-400">Patient ID (RM)</label>
+                    <input type="text" name="patient_id" placeholder="No. RM..."
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                </div>
+
+                <!-- Patient Name -->
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-400">Nama Pasien</label>
+                    <input type="text" name="patient_name" placeholder="Nama..."
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                </div>
+
+                <!-- Start Date -->
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-400">Tanggal Mulai</label>
+                    <input type="text" name="start_date" id="startDate" placeholder="DD-MM-YYYY"
+                        pattern="\d{2}-\d{2}-\d{4}"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                    <p class="text-xs text-slate-500">Format: tanggal-bulan-tahun</p>
+                </div>
+
+                <!-- End Date -->
+                <div class="space-y-1">
+                    <label class="text-sm font-medium text-slate-400">Tanggal Akhir</label>
+                    <input type="text" name="end_date" id="endDate" placeholder="DD-MM-YYYY" pattern="\d{2}-\d{2}-\d{4}"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:outline-none focus:border-primary-500">
+                    <p class="text-xs text-slate-500">Format: tanggal-bulan-tahun</p>
+                </div>
+
+
+                <!-- Action Buttons -->
+                <div class="flex items-end gap-2">
+                    <button type="button" onclick="testConnection()" id="btnTestConnection"
+                        class="bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2">
+                        <i class="bi bi-wifi"></i> Test
+                    </button>
+                    <button type="submit" id="btnSearch"
+                        class="flex-1 bg-primary-600 hover:bg-primary-500 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+                        <i class="bi bi-search"></i> Cari Data
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Statistics Panel -->
+    <div class="card-dark rounded-xl p-4 mb-4">
+        <h3 class="font-semibold text-slate-100 mb-3 flex items-center gap-2">
+            <i class="bi bi-bar-chart text-primary-400"></i>
+            Transfer Statistics
+        </h3>
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <p class="text-sm text-slate-400">Local Orthanc</p>
+                <p class="text-2xl font-bold text-primary-400" id="localStudies">-</p>
+                <p class="text-xs text-slate-500">studies</p>
+            </div>
+            <div>
+                <p class="text-sm text-slate-400">Transfer Progress</p>
+                <p class="text-2xl font-bold text-emerald-400" id="transferProgress">0%</p>
+                <p class="text-xs text-slate-500">completed</p>
+            </div>
+            <div>
+                <p class="text-sm text-slate-400">Active Jobs</p>
+                <p class="text-2xl font-bold text-amber-400" id="activeJobs">0</p>
+                <p class="text-xs text-slate-500">running</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Table -->
+    <div class="card-dark rounded-xl shadow-lg overflow-hidden">
+        <div class="p-4 border-b border-slate-700 flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <h3 class="font-semibold text-slate-100">Hasil Pencarian</h3>
+                <span id="resultCount" class="text-sm text-slate-400"></span>
+            </div>
+            <button id="batchTransferBtn" onclick="batchTransfer()" disabled
+                class="bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-700 disabled:cursor-not-allowed text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2">
+                <i class="bi bi-cloud-download"></i>
+                <span>Transfer Terpilih (<span id="selectedCount">0</span>)</span>
+            </button>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-800/50 text-slate-400 text-xs uppercase tracking-wider">
+                        <th class="p-4 font-medium border-b border-slate-700 w-12">
+                            <input type="checkbox" id="selectAll" onchange="toggleSelectAll(this)"
+                                class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-700 rounded focus:ring-primary-500">
+                        </th>
+                        <th class="p-4 font-medium border-b border-slate-700">Patient Name</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Patient ID</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Accession No</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Date/Time</th>
+                        <th class="p-4 font-medium border-b border-slate-700">Modality</th>
+                        <th class="p-4 font-medium border-b border-slate-700 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsBody" class="text-sm divide-y divide-slate-700 text-slate-300">
+                    <tr id="emptyRow">
+                        <td colspan="7" class="p-8 text-center text-slate-500 italic">
+                            Silakan cari data terlebih dahulu
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal with Progress -->
+<div id="loadingModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center">
+    <div
+        class="bg-slate-800 p-8 rounded-xl shadow-2xl flex flex-col items-center gap-4 border border-slate-700 min-w-[400px]">
+        <div class="animate-spin text-primary-500 text-5xl"><i class="bi bi-arrow-repeat"></i></div>
+        <p class="text-slate-200 font-semibold text-lg" id="loadingText">Sedang mencari...</p>
+        <!-- Progress Bar -->
+        <div id="progressContainer" class="w-full hidden">
+            <div class="w-full bg-slate-700 rounded-full h-3 mb-2">
+                <div id="progressBar" class="bg-primary-500 h-3 rounded-full transition-all duration-300"
+                    style="width: 0%"></div>
+            </div>
+            <p id="progressText" class="text-sm text-slate-400 text-center">0 / 0</p>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toastContainer" class="fixed top-4 right-4 z-[60] space-y-2"></div>
+
+<!-- Confirmation Modal -->
+<div id="confirmModal" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center">
+    <div class="bg-slate-800 p-6 rounded-xl shadow-2xl border border-slate-700 max-w-md">
+        <h3 class="text-lg font-semibold text-slate-100 mb-3">Konfirmasi Transfer</h3>
+        <p id="confirmMessage" class="text-slate-300 mb-6"></p>
+        <div class="flex gap-3 justify-end">
+            <button onclick="confirmCallback(false)"
+                class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors">
+                Batal
+            </button>
+            <button onclick="confirmCallback(true)"
+                class="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg transition-colors">
+                Ya, Transfer
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+    @keyframes slide-in {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    .animate-slide-in {
+        animation: slide-in 0.3s ease-out;
+        transition: all 0.3s ease-out;
+    }
+</style>
+<script>
+    // Load Modalities on Start
+    async function loadModalities() {
+        try {
+            // Use the new DICOM modalities endpoint
+            const resp = await fetch('/api/v1/dicom-modalities?active_only=true');
+            const data = await resp.json();
+
+            if (data.success) {
+                const select = document.getElementById('modality');
+                data.data.forEach(mod => {
+                    const opt = document.createElement('option');
+                    opt.value = mod.aet;  // Use AET as value
+                    opt.textContent = `${mod.name} (${mod.aet})`;  // Show name and AET
+                    select.appendChild(opt);
+                });
+
+                // Auto select if only 1 PACS
+                if (data.data.length === 1) {
+                    select.value = data.data[0].aet;
+                }
+            }
+
+            if (data.data && data.data.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'Belum ada PACS terkonfigurasi';
+                opt.disabled = true;
+                select.appendChild(opt);
+            }
+        } catch (e) {
+            console.error(e);
+            alert('Gagal memuat list PACS. Pastikan sudah dikonfigurasi di menu Konfigurasi PACS.');
+        }
+    }
+    loadModalities();
+
+    // Load initial statistics
+    loadStatistics();
+
+    async function handleSearch(e) {
+        e.preventDefault();
+
+        const form = e.target;
+        const formData = new FormData(form);
+        const params = new URLSearchParams(formData);
+
+        // Remove empty
+        for (const [key, value] of params.entries()) {
+            if (!value) params.delete(key);
+        }
+
+        // Validate date range
+        const startDateStr = params.get('start_date');
+        const endDateStr = params.get('end_date');
+
+        if (startDateStr && endDateStr) {
+            const startDate = parseDate(startDateStr);
+            const endDate = parseDate(endDateStr);
+
+            if (!startDate || !endDate) {
+                alert('Format tanggal tidak valid. Gunakan format: DD-MM-YYYY');
+                return;
+            }
+
+            if (startDate > endDate) {
+                alert('Tanggal mulai tidak boleh lebih besar dari tanggal akhir');
+                return;
+            }
+        }
+
+        if (Array.from(params).length === 1 && params.has('modality')) {
+            // Only modality selected - allow search all
+        }
+
+        showLoading(true, 'Sedang mencari data ke PACS Luar...');
+
+        try {
+            // Convert dates to YYYYMMDD format for DICOM
+            if (startDateStr) {
+                const yyyymmdd = convertToYYYYMMDD(startDateStr);
+                if (yyyymmdd) {
+                    params.set('start_date', yyyymmdd);
+                }
+            }
+            if (endDateStr) {
+                const yyyymmdd = convertToYYYYMMDD(endDateStr);
+                if (yyyymmdd) {
+                    params.set('end_date', yyyymmdd);
+                }
+            }
+
+            const resp = await fetch(`/api/v1/orthanc/transfer/query?${params.toString()}`);
+            const data = await resp.json();
+
+            if (data.success) {
+                renderResults(data.data, params.get('modality'));
+                document.getElementById('resultCount').textContent = `Ditemukan: ${data.total} data`;
+            } else {
+                alert('Error: ' + data.message);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Terjadi kesalahan koneksi');
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    let currentStudies = []; // Store current studies for batch transfer
+    let currentModality = '';
+
+    function renderResults(studies, sourceModality) {
+        const tbody = document.getElementById('resultsBody');
+        tbody.innerHTML = '';
+
+        // Store for batch transfer
+        currentStudies = studies || [];
+        currentModality = sourceModality;
+
+        // Reset selections
+        document.getElementById('selectAll').checked = false;
+        updateSelectedCount();
+
+        if (!studies || studies.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="p-8 text-center text-slate-500 italic">
+                        Data tidak ditemukan
+                    </td>
+                </tr>`;
+            return;
+        }
+
+        studies.forEach((study, index) => {
+            const row = document.createElement('tr');
+            row.className = 'hover:bg-slate-800/50 transition-colors';
+
+            // Format Accession (handle null)
+            const acc = study.accession_number || '-';
+            const pid = study.patient_id || '-';
+            const name = (study.patient_name || 'NO NAME').replace(/\^/g, ' ');
+            const date = study.study_date ? `${study.study_date.substr(6, 2)}/${study.study_date.substr(4, 2)}/${study.study_date.substr(0, 4)}` : '-';
+            const time = study.study_time ? `${study.study_time.substr(0, 2)}:${study.study_time.substr(2, 2)}` : '';
+            const uid = study.study_instance_uid;
+
+            row.innerHTML = `
+                <td class="p-4">
+                    <input type="checkbox" class="study-checkbox w-4 h-4 text-primary-600 bg-slate-900 border-slate-700 rounded focus:ring-primary-500" 
+                        data-index="${index}" data-uid="${uid}" data-acc="${acc}" onchange="updateSelectedCount()">
+                </td>
+                <td class="p-4 font-medium text-slate-200">${name}</td>
+                <td class="p-4">${pid}</td>
+                <td class="p-4"><span class="bg-slate-700 px-2 py-1 rounded text-xs font-mono">${acc}</span></td>
+                <td class="p-4 text-xs text-slate-400">${date} ${time}</td>
+                <td class="p-4">${study.modalities_in_study || '-'}</td>
+                <td class="p-4 text-right">
+                    <button onclick="transferStudy('${uid}', '${sourceModality}', '${acc}')"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded text-sm transition-colors flex items-center gap-2 ml-auto">
+                        <i class="bi bi-cloud-download"></i> Ambil
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    function toggleSelectAll(checkbox) {
+        const checkboxes = document.querySelectorAll('.study-checkbox');
+        checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        updateSelectedCount();
+    }
+
+    function updateSelectedCount() {
+        const checkboxes = document.querySelectorAll('.study-checkbox:checked');
+        const count = checkboxes.length;
+        document.getElementById('selectedCount').textContent = count;
+        document.getElementById('batchTransferBtn').disabled = count === 0;
+    }
+
+    async function batchTransfer() {
+        const checkboxes = document.querySelectorAll('.study-checkbox:checked');
+
+        if (checkboxes.length === 0) {
+            showToast('Pilih minimal satu study untuk ditransfer', 'warning');
+            return;
+        }
+
+        const selectedStudies = Array.from(checkboxes).map(cb => ({
+            uid: cb.dataset.uid,
+            acc: cb.dataset.acc || '-'
+        }));
+
+        if (!currentModality) {
+            currentModality = document.getElementById('modality').value;
+        }
+
+        if (!currentModality) {
+            showToast('Gagal mendeteksi Source Modality. Silakan refresh halaman.', 'error');
+            return;
+        }
+
+        const confirmed = await showConfirm(`Transfer ${selectedStudies.length} studies dari ${currentModality}?`);
+        if (!confirmed) {
+            return;
+        }
+
+        showLoading(true, `Memproses transfer ${selectedStudies.length} studies...`, true);
+
+        let successCount = 0;
+        let failCount = 0;
+        const failedAccs = [];
+
+        for (let i = 0; i < selectedStudies.length; i++) {
+            const study = selectedStudies[i];
+
+            // Update loading text and progress
+            const progress = ((i + 1) / selectedStudies.length) * 100;
+            updateProgress(i + 1, selectedStudies.length, progress);
+            document.getElementById('loadingText').textContent = `Mentransfer study ${i + 1} dari ${selectedStudies.length}`;
+            showToast(`Transfer: ${study.acc}`, 'info', 2000);
+
+            try {
+                const resp = await fetch('/api/v1/orthanc/transfer/retrieve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        modality: currentModality,
+                        study_instance_uid: study.uid
+                    })
+                });
+
+                // Check content type before parsing
+                const contentType = resp.headers.get("content-type");
+                let data;
+
+                if (contentType && contentType.indexOf("application/json") !== -1) {
+                    data = await resp.json();
+                } else {
+                    const text = await resp.text();
+                    console.error(`Non-JSON response for ${study.acc}:`, text);
+                    throw new Error(`Server returned ${resp.status}`);
+                }
+
+                if (data.success) {
+                    successCount++;
+                } else {
+                    failCount++;
+                    failedAccs.push(`${study.acc}: ${data.message}`);
+                    console.error(`Failed to transfer ${study.acc}:`, data.message);
+                }
+            } catch (e) {
+                failCount++;
+                console.error(`Error transferring ${study.acc}:`, e);
+                failedAccs.push(`${study.acc}: ${e.message}`);
+            }
+
+            // Add delay between requests to avoid rate limiting
+            await new Promise(r => setTimeout(r, 500));
+        }
+
+        showLoading(false);
+
+        // Show summary toast
+        if (failCount === 0) {
+            showToast(`✅ Transfer selesai! Berhasil: ${successCount}`, 'success', 5000);
+        } else {
+            showToast(`⚠️ Transfer selesai! Berhasil: ${successCount}, Gagal: ${failCount}`, 'warning', 8000);
+            // Show failed details
+            if (failedAccs.length > 0) {
+                console.error('Failed transfers:', failedAccs);
+                showToast(`Detail gagal tersedia di console (F12)`, 'info', 5000);
+            }
+        }
+
+        // Clear selections only if mostly successful
+        if (failCount === 0) {
+            document.getElementById('selectAll').checked = false;
+            toggleSelectAll(document.getElementById('selectAll'));
+        }
+    }
+
+
+    async function transferStudy(uid, modality, acc) {
+        const confirmed = await showConfirm(`Tarik data Accession: ${acc} dari ${modality}?`);
+        if (!confirmed) return;
+
+        showLoading(true, 'Sedang memproses transfer...');
+        showToast(`Memulai transfer: ${acc}`, 'info', 2000);
+
+        try {
+            const resp = await fetch('/api/v1/orthanc/transfer/retrieve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    modality: modality,
+                    study_instance_uid: uid
+                })
+            });
+
+            // Check content type before parsing
+            const contentType = resp.headers.get("content-type");
+            let data;
+
+            if (contentType && contentType.indexOf("application/json") !== -1) {
+                data = await resp.json();
+            } else {
+                const text = await resp.text();
+                console.error(`Non-JSON response for ${acc}:`, text);
+                throw new Error(`Server returned ${resp.status}`);
+            }
+
+            if (data.success) {
+                showToast('✅ Transfer berhasil! Data akan muncul di Dashboard dalam beberapa saat.', 'success', 5000);
+            } else {
+                showToast('❌ Gagal: ' + data.message, 'error', 5000);
+            }
+        } catch (e) {
+            console.error(e);
+            showToast(`❌ Terjadi kesalahan: ${e.message}`, 'error', 5000);
+        } finally {
+            showLoading(false);
+        }
+    }
+
+    function showLoading(show, text = '', showProgress = false) {
+        const modal = document.getElementById('loadingModal');
+        const txt = document.getElementById('loadingText');
+        const progressContainer = document.getElementById('progressContainer');
+
+        if (show) {
+            modal.classList.remove('hidden');
+            txt.textContent = text;
+            if (showProgress) {
+                progressContainer.classList.remove('hidden');
+            } else {
+                progressContainer.classList.add('hidden');
+            }
+        } else {
+            modal.classList.add('hidden');
+            progressContainer.classList.add('hidden');
+            // Reset progress
+            document.getElementById('progressBar').style.width = '0%';
+            document.getElementById('progressText').textContent = '0 / 0';
+        }
+    }
+
+    function updateProgress(current, total, percentage) {
+        document.getElementById('progressBar').style.width = percentage + '%';
+        document.getElementById('progressText').textContent = `${current} / ${total}`;
+    }
+
+    // Toast notification system
+    function showToast(message, type = 'info', duration = 3000) {
+        const container = document.getElementById('toastContainer');
+        const toast = document.createElement('div');
+
+        const colors = {
+            success: 'bg-emerald-600 border-emerald-500',
+            error: 'bg-red-600 border-red-500',
+            warning: 'bg-amber-600 border-amber-500',
+            info: 'bg-blue-600 border-blue-500'
+        };
+
+        const icons = {
+            success: 'bi-check-circle-fill',
+            error: 'bi-x-circle-fill',
+            warning: 'bi-exclamation-triangle-fill',
+            info: 'bi-info-circle-fill'
+        };
+
+        toast.className = `${colors[type]} border-l-4 text-white px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 min-w-[300px] animate-slide-in`;
+        toast.innerHTML = `
+            <i class="bi ${icons[type]} text-xl"></i>
+            <span class="flex-1">${message}</span>
+            <button onclick="this.parentElement.remove()" class="text-white/80 hover:text-white">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        `;
+
+        container.appendChild(toast);
+
+        if (duration > 0) {
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+    }
+
+    // Custom confirm dialog
+    let confirmCallback = null;
+    function showConfirm(message) {
+        return new Promise((resolve) => {
+            const modal = document.getElementById('confirmModal');
+            const messageEl = document.getElementById('confirmMessage');
+
+            messageEl.textContent = message;
+            modal.classList.remove('hidden');
+
+            confirmCallback = (result) => {
+                modal.classList.add('hidden');
+                resolve(result);
+            };
+        });
+    }
+
+    // Set default date range (last 7 days)
+    function setDefaultDateRange() {
+        const today = new Date();
+        const sevenDaysAgo = new Date(today);
+        sevenDaysAgo.setDate(today.getDate() - 7);
+
+        const formatDate = (date) => {
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}-${month}-${year}`;
+        };
+
+        document.getElementById('startDate').value = formatDate(sevenDaysAgo);
+        document.getElementById('endDate').value = formatDate(today);
+    }
+
+    // Parse DD-MM-YYYY to Date object
+    function parseDate(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return null;
+        // DD-MM-YYYY -> new Date(year, month-1, day)
+        return new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+    }
+
+    // Convert DD-MM-YYYY to YYYYMMDD for DICOM
+    function convertToYYYYMMDD(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return '';
+        // DD-MM-YYYY -> YYYYMMDD
+        return `${parts[2]}${parts[1]}${parts[0]}`;
+    }
+
+    // Set default dates on page load
+    setDefaultDateRange();
+
+    // ========== NEW FEATURES ==========
+
+    // Connection Test
+    async function testConnection() {
+        const modality = document.getElementById('modality').value;
+        if (!modality) {
+            showToast('Pilih modality terlebih dahulu', 'warning');
+            return;
+        }
+
+        const btn = document.getElementById('btnTestConnection');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split animate-spin"></i> Testing...';
+
+        try {
+            const resp = await fetch('/api/v1/orthanc/transfer/test-connection', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ modality: modality })
+            });
+
+            const data = await resp.json();
+
+            if (data.success) {
+                showToast('✅ ' + data.message, 'success', 5000);
+            } else {
+                showToast('❌ ' + data.message, 'error', 5000);
+
+                if (data.troubleshooting && data.troubleshooting.length > 0) {
+                    console.log('=== TROUBLESHOOTING TIPS ===');
+                    data.troubleshooting.forEach((tip, i) => {
+                        console.log(`${i + 1}. ${tip}`);
+                    });
+                    showToast('💡 See console (F12) for troubleshooting tips', 'info', 5000);
+                }
+            }
+        } catch (e) {
+            showToast('Error testing connection: ' + e.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-wifi"></i> Test';
+        }
+    }
+
+    // Load Statistics
+    async function loadStatistics() {
+        try {
+            const resp = await fetch('/api/v1/orthanc/transfer/statistics');
+            const data = await resp.json();
+
+            if (data.success && data.local) {
+                document.getElementById('localStudies').textContent = data.local.CountStudies || 0;
+            }
+        } catch (e) {
+            console.error('Error loading statistics:', e);
+        }
+    }
+
+    // Monitor Transfer Progress
+    let transferMonitor = null;
+
+    function startTransferMonitoring() {
+        if (transferMonitor) return;
+
+        transferMonitor = setInterval(async () => {
+            try {
+                // Update statistics
+                await loadStatistics();
+
+                // Check active transfers
+                const progress = await fetch('/api/v1/orthanc/transfer/progress').then(r => r.json());
+
+                if (progress.success) {
+                    const activeCount = progress.transfers.length;
+                    document.getElementById('activeJobs').textContent = activeCount;
+
+                    if (activeCount > 0) {
+                        const avgProgress = progress.transfers.reduce((sum, t) => sum + (t.progress || 0), 0) / activeCount;
+                        document.getElementById('transferProgress').textContent = Math.round(avgProgress) + '%';
+                    } else {
+                        document.getElementById('transferProgress').textContent = '0%';
+                    }
+                }
+            } catch (e) {
+                console.error('Monitoring error:', e);
+            }
+        }, 3000); // Update every 3 seconds
+    }
+
+    function stopTransferMonitoring() {
+        if (transferMonitor) {
+            clearInterval(transferMonitor);
+            transferMonitor = null;
+        }
+    }
+
+    // Override transferStudy to start monitoring
+    const originalTransferStudy = transferStudy;
+    transferStudy = async function (uid, modality, acc) {
+        startTransferMonitoring();
+        await originalTransferStudy(uid, modality, acc);
+    };
+
+    // Override batchTransfer to start monitoring
+    const originalBatchTransfer = batchTransfer;
+    batchTransfer = async function () {
+        startTransferMonitoring();
+        await originalBatchTransfer();
+    };
+</script>
+{% endblock %}

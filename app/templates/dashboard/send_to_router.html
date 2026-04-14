@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+
+{% block title %}Kirim ke DICOM Router - DokterTeknoRIS{% endblock %}
+{% block page_title %}Kirim Gambar ke DICOM Router{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div
+        class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl p-6 text-white shadow-lg border border-blue-500/20">
+        <div class="flex items-start justify-between">
+            <div>
+                <h2 class="text-2xl font-bold mb-2">Kirim Gambar ke DICOM Router</h2>
+                <p class="text-blue-100">Kirim studies dari Orthanc ke DICOM Router dengan filter accession number</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
+                <div class="flex items-center gap-2">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium">Active</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center border border-blue-500/20">
+                    <i class="bi bi-images text-blue-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Studies</p>
+                    <p class="text-xl font-bold text-slate-100" id="totalStudies">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center border border-emerald-500/20">
+                    <i class="bi bi-check-circle text-emerald-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Selected</p>
+                    <p class="text-xl font-bold text-slate-100" id="selectedCount">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center border border-purple-500/20">
+                    <i class="bi bi-send text-purple-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Sent</p>
+                    <p class="text-xl font-bold text-slate-100" id="sentCount">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-red-500/10 rounded-lg flex items-center justify-center border border-red-500/20">
+                    <i class="bi bi-x-circle text-red-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Failed</p>
+                    <p class="text-xl font-bold text-slate-100" id="failedCount">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Actions -->
+    <div class="bg-slate-800 rounded-lg border border-slate-700 shadow-sm">
+        <div class="border-b border-slate-700 px-6 py-4">
+            <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <i class="bi bi-funnel text-primary-500"></i>
+                Filter & Pengiriman
+            </h3>
+        </div>
+        <div class="p-6 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-2">Accession Number Filter</label>
+                    <input type="text" id="accessionPrefix" value="PR"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 font-medium placeholder-slate-600 focus:outline-none"
+                        placeholder="Contoh: USG, 123">
+                    <p class="text-xs text-slate-500 mt-1 font-medium">Filter accession number (mengandung teks...)</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-2">Tanggal Dari</label>
+                    <input type="date" id="dateFrom"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 font-medium focus:outline-none [color-scheme:dark]">
+                    <p class="text-xs text-slate-500 mt-1 font-medium">Tanggal mulai</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-2">Tanggal Sampai</label>
+                    <input type="date" id="dateTo"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 font-medium focus:outline-none [color-scheme:dark]">
+                    <p class="text-xs text-slate-500 mt-1 font-medium">Tanggal akhir</p>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-2">DICOM Router AET</label>
+                    <select id="routerAet"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 font-medium focus:outline-none">
+                        <option value="{{ router_config.aet }}">{{ router_config.aet }} (Default)</option>
+                        {% for modality in modalities %}
+                        <option value="{{ modality }}">{{ modality }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button onclick="loadStudies()"
+                        class="w-full bg-primary-600 hover:bg-primary-500 text-white font-bold py-2.5 px-4 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary-900/20">
+                        <i class="bi bi-search"></i>
+                        Cari Studies
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="selectAll()"
+                    class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2 border border-slate-600">
+                    <i class="bi bi-check-all"></i>
+                    Pilih Semua
+                </button>
+                <button onclick="deselectAll()"
+                    class="bg-slate-700 hover:bg-slate-600 text-slate-200 font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2 border border-slate-600">
+                    <i class="bi bi-x-lg"></i>
+                    Batal Pilih
+                </button>
+                <div class="flex-1"></div>
+                <button onclick="sendSelected()" id="sendBtn" disabled
+                    class="bg-green-600 hover:bg-green-500 disabled:bg-slate-800 disabled:text-slate-600 disabled:border disabled:border-slate-700 disabled:cursor-not-allowed text-white font-bold py-2 px-6 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-green-900/20">
+                    <i class="bi bi-send-fill"></i>
+                    Kirim ke Dicom Router
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Studies Table -->
+    <div class="bg-slate-800 rounded-lg border border-slate-700 shadow-sm">
+        <div class="border-b border-slate-700 px-6 py-4">
+            <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <i class="bi bi-list-ul text-primary-500"></i>
+                Daftar Studies
+            </h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-900/50 border-b border-slate-700">
+                    <tr>
+                        <th class="px-6 py-3 text-left">
+                            <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll()"
+                                class="rounded border-slate-600 bg-slate-800 focus:ring-primary-500 focus:ring-offset-slate-800">
+                        </th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Accession Number</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Patient ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Patient Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Study Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Modality</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Series/Images</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase tracking-wider">
+                            Status</th>
+                    </tr>
+                </thead>
+                <tbody id="studiesTableBody" class="divide-y divide-slate-700/50">
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-slate-500">
+                            <i class="bi bi-inbox text-4xl mb-2"></i>
+                            <p class="font-medium text-slate-400">Klik "Cari Studies" untuk memuat data</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Overlay -->
+<div id="loadingOverlay"
+    class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center">
+    <div class="bg-slate-800 border border-slate-700 rounded-lg p-8 max-w-md shadow-2xl">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500 mb-4"></div>
+            <h3 class="text-lg font-semibold text-slate-100 mb-2" id="loadingTitle">Processing...</h3>
+            <p class="text-sm text-slate-400" id="loadingMessage">Please wait...</p>
+            <div class="mt-4">
+                <div class="w-full bg-slate-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-primary-500 h-2 rounded-full transition-all duration-300"
+                        style="width: 0%"></div>
+                </div>
+                <p class="text-xs text-slate-500 mt-2" id="progressText">0%</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"
+    class="fixed bottom-4 right-4 bg-slate-800 border border-slate-700 rounded-lg shadow-xl p-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50 max-w-md">
+    <div class="flex items-start gap-3">
+        <div id="toastIcon" class="flex-shrink-0"></div>
+        <div class="flex-1">
+            <p id="toastTitle" class="font-semibold text-slate-100 mb-1"></p>
+            <p id="toastMessage" class="text-sm text-slate-400"></p>
+        </div>
+        <button onclick="hideToast()" class="text-slate-500 hover:text-slate-300 transition-colors">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let studies = [];
+    let selectedStudies = new Set();
+
+    // Toast functions
+    function showToast(type, title, message) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toastIcon');
+        const toastTitle = document.getElementById('toastTitle');
+        const toastMessage = document.getElementById('toastMessage');
+
+        const icons = {
+            success: '<i class="bi bi-check-circle-fill text-emerald-500 text-xl"></i>',
+            error: '<i class="bi bi-x-circle-fill text-red-500 text-xl"></i>',
+            info: '<i class="bi bi-info-circle-fill text-blue-500 text-xl"></i>',
+            warning: '<i class="bi bi-exclamation-triangle-fill text-amber-500 text-xl"></i>'
+        };
+
+        icon.innerHTML = icons[type] || icons.info;
+        toastTitle.textContent = title;
+        toastMessage.textContent = message;
+
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => hideToast(), 5000);
+    }
+
+    function hideToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    // Loading overlay
+    function showLoading(title, message) {
+        document.getElementById('loadingTitle').textContent = title;
+        document.getElementById('loadingMessage').textContent = message;
+        document.getElementById('loadingOverlay').classList.remove('hidden');
+    }
+
+    function hideLoading() {
+        document.getElementById('loadingOverlay').classList.add('hidden');
+    }
+
+    function updateProgress(percent, text) {
+        document.getElementById('progressBar').style.width = percent + '%';
+        document.getElementById('progressText').textContent = text;
+    }
+
+    // Load studies from API
+    async function loadStudies() {
+        const prefix = document.getElementById('accessionPrefix').value || 'PR';
+        const dateFrom = document.getElementById('dateFrom').value;
+        const dateTo = document.getElementById('dateTo').value;
+
+        showLoading('Loading Studies', 'Fetching studies from Orthanc...');
+        updateProgress(0, 'Starting...');
+
+        try {
+            let url = `/api/v1/router/studies?prefix=${prefix}`;
+            if (dateFrom) url += `&date_from=${dateFrom}`;
+            if (dateTo) url += `&date_to=${dateTo}`;
+
+            const response = await fetch(url, {
+                credentials: 'same-origin'
+            });
+
+            updateProgress(50, 'Processing...');
+
+            if (!response.ok) {
+                throw new Error('Failed to fetch studies');
+            }
+
+            const data = await response.json();
+            studies = data.data || [];
+
+            updateProgress(100, 'Complete!');
+
+            renderStudies();
+            updateStats();
+
+            hideLoading();
+            const dateInfo = dateFrom && dateTo ? ` from ${dateFrom} to ${dateTo}` : '';
+            showToast('success', 'Success', `Loaded ${studies.length} studies with prefix "${prefix}"${dateInfo}`);
+        } catch (error) {
+            hideLoading();
+            showToast('error', 'Error', 'Failed to load studies: ' + error.message);
+        }
+    }
+
+    // Render studies table
+    function renderStudies() {
+        const tbody = document.getElementById('studiesTableBody');
+
+        if (studies.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="8" class="px-6 py-12 text-center text-slate-500">
+                        <i class="bi bi-inbox text-4xl mb-2"></i>
+                        <p>No studies found</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = studies.map((study, index) => `
+            <tr class="hover:bg-slate-700/50 transition-colors border-b border-slate-700/50 last:border-0">
+                <td class="px-6 py-4">
+                    <input type="checkbox" class="study-checkbox rounded border-slate-600 bg-slate-800 focus:ring-primary-500 focus:ring-offset-slate-800" 
+                        data-orthanc-id="${study.orthanc_id}" 
+                        onchange="updateSelection()">
+                </td>
+                <td class="px-6 py-4 text-sm font-medium text-slate-200">${study.accession_number || '-'}</td>
+                <td class="px-6 py-4 text-sm text-slate-400">${study.patient_id || '-'}</td>
+                <td class="px-6 py-4 text-sm text-slate-400">${study.patient_name || '-'}</td>
+                <td class="px-6 py-4 text-sm text-slate-400">${study.study_date || '-'}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        ${study.modality || 'N/A'}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm text-slate-400">${study.number_of_series || 0} / ${study.number_of_instances || 0}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-700 text-slate-300 border border-slate-600" id="status-${study.orthanc_id}">
+                        Ready
+                    </span>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Selection functions
+    function updateSelection() {
+        selectedStudies.clear();
+        document.querySelectorAll('.study-checkbox:checked').forEach(cb => {
+            selectedStudies.add(cb.dataset.orthancId);
+        });
+
+        document.getElementById('selectedCount').textContent = selectedStudies.size;
+        document.getElementById('sendBtn').disabled = selectedStudies.size === 0;
+    }
+
+    function toggleSelectAll() {
+        const checked = document.getElementById('selectAllCheckbox').checked;
+        document.querySelectorAll('.study-checkbox').forEach(cb => {
+            cb.checked = checked;
+        });
+        updateSelection();
+    }
+
+    function selectAll() {
+        document.getElementById('selectAllCheckbox').checked = true;
+        toggleSelectAll();
+    }
+
+    function deselectAll() {
+        document.getElementById('selectAllCheckbox').checked = false;
+        toggleSelectAll();
+    }
+
+    // Send selected studies
+    async function sendSelected() {
+        if (selectedStudies.size === 0) {
+            showToast('warning', 'Warning', 'Please select at least one study');
+            return;
+        }
+
+        const routerAet = document.getElementById('routerAet').value;
+        const prefix = document.getElementById('accessionPrefix').value;
+        const studyIds = Array.from(selectedStudies);
+
+        console.log('=== SEND TO ROUTER DEBUG ===');
+        console.log('Router AET:', routerAet);
+        console.log('Accession Prefix:', prefix);
+        console.log('Study IDs:', studyIds);
+        console.log('Total studies to send:', studyIds.length);
+
+        showLoading('Sending Studies', `Sending ${studyIds.length} studies to ${routerAet}...`);
+        updateProgress(0, '0%');
+
+        try {
+            const requestBody = {
+                study_ids: studyIds,
+                router_aet: routerAet,
+                accession_prefix: prefix
+            };
+
+            console.log('Request body:', JSON.stringify(requestBody, null, 2));
+
+            const response = await fetch('/api/v1/router/send', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin',
+                body: JSON.stringify(requestBody)
+            });
+
+            console.log('Response status:', response.status);
+            console.log('Response ok:', response.ok);
+
+            const result = await response.json();
+            console.log('Response data:', JSON.stringify(result, null, 2));
+
+            if (result.success) {
+                const successCount = result.results.success.length;
+                const failedCount = result.results.failed.length;
+
+                console.log('✅ Success count:', successCount);
+                console.log('❌ Failed count:', failedCount);
+
+                if (failedCount > 0) {
+                    console.error('Failed studies details:');
+                    result.results.failed.forEach((item, idx) => {
+                        console.error(`  ${idx + 1}. Orthanc ID: ${item.orthanc_id}`);
+                        console.error(`     Error: ${item.error}`);
+                        console.error(`     Accession: ${item.accession_number || 'N/A'}`);
+                    });
+                }
+
+                // Update status for each study
+                result.results.success.forEach(item => {
+                    const statusEl = document.getElementById(`status-${item.orthanc_id}`);
+                    if (statusEl) {
+                        statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20';
+                        statusEl.textContent = 'Sent';
+                    }
+                });
+
+                result.results.failed.forEach(item => {
+                    const statusEl = document.getElementById(`status-${item.orthanc_id}`);
+                    if (statusEl) {
+                        statusEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-500/10 text-red-400 border border-red-500/20';
+                        statusEl.textContent = 'Failed';
+                        statusEl.title = item.error || 'Unknown error';
+                    }
+                });
+
+                document.getElementById('sentCount').textContent = successCount;
+                document.getElementById('failedCount').textContent = failedCount;
+
+                hideLoading();
+
+                if (failedCount > 0) {
+                    showToast('warning', 'Partially Complete', `Sent ${successCount} of ${studyIds.length} studies. Check console (F12) for error details.`);
+                } else {
+                    showToast('success', 'Complete!', `Successfully sent ${successCount} studies to ${routerAet}`);
+                }
+
+                // Deselect all
+                deselectAll();
+            } else {
+                console.error('❌ API returned success=false');
+                console.error('Error message:', result.message);
+                console.error('Full response:', result);
+                throw new Error(result.message || 'Failed to send studies');
+            }
+        } catch (error) {
+            console.error('❌ SEND ERROR:', error);
+            console.error('Error name:', error.name);
+            console.error('Error message:', error.message);
+            console.error('Error stack:', error.stack);
+
+            hideLoading();
+            showToast('error', 'Error', 'Failed to send studies: ' + error.message + '. Check console (F12) for details.');
+        }
+
+        console.log('=== END DEBUG ===');
+    }
+
+    // Update stats
+    function updateStats() {
+        document.getElementById('totalStudies').textContent = studies.length;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set default dates to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('dateFrom').value = today;
+        document.getElementById('dateTo').value = today;
+
+        // Auto-load studies on page load
+        loadStudies();
+    });
+</script>
+{% endblock %}

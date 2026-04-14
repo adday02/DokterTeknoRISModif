@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Barcode - {{ data.accession_number }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+
+        .barcode-container {
+            width: 300px;
+            /* Lebar label standar */
+            padding: 10px;
+            background: white;
+            border: 1px solid #ddd;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .header {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+        }
+
+        .patient-name {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 5px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .details {
+            font-size: 11px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .barcode-img {
+            width: 100%;
+            height: 80px;
+            margin: 5px 0;
+            image-rendering: pixelated;
+            /* Agar garis tetap tajam saat di-scale */
+        }
+
+        .accession {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .modality {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            border: 1px solid #000;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        .label-wrapper {
+            position: relative;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+            }
+
+            .barcode-container {
+                border: none;
+                margin: 0;
+                page-break-inside: avoid;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body onload="window.print()">
+
+    <div class="barcode-container">
+        <div class="label-wrapper">
+            <div class="header">INSTALASI RADIOLOGI</div>
+
+            <div class="patient-name">{{ data.patient_name }}</div>
+
+            <div class="details">
+                <span>RM: {{ data.patient_id }}</span>
+                <span>{{ data.scheduled_date }}</span>
+            </div>
+
+            <div class="modality">{{ data.modality }}</div>
+
+            <!-- Generate Barcode Image -->
+            <img src="{{ data.barcode_image }}" class="barcode-img" alt="Barcode">
+
+            <div class="accession">{{ data.accession_number }}</div>
+
+            {% if data.referring_physician %}
+            <div style="font-size: 10px; margin-top: 5px; text-align: left;">
+                Dr: {{ data.referring_physician[:25] }}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="no-print" style="text-align: center; margin-top: 20px;">
+        <button onclick="window.print()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Print
+            Label</button>
+        <button onclick="window.close()" style="padding: 10px 20px; font-size: 16px; cursor: pointer;">Close</button>
+    </div>
+
+</body>
+
+</html>

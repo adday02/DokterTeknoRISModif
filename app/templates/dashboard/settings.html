@@ -1,0 +1,387 @@
+{% extends "base.html" %}
+
+{% block title %}Pengaturan - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Pengaturan Sistem{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <!-- Settings Card -->
+    <div class="card-dark rounded-xl overflow-hidden shadow-lg mb-6 border border-slate-700/50">
+        <!-- Tabs Header -->
+        <div class="px-6 pt-6 border-b border-slate-700/50">
+            <h2 class="text-xl font-bold text-slate-100 mb-6 flex items-center gap-2">
+                <i class="bi bi-gear-fill text-primary-400"></i>
+                Pengaturan Sistem
+            </h2>
+            <div class="flex gap-4 -mb-px">
+                <button onclick="switchTab('general')" id="tab-btn-general"
+                    class="tab-btn active px-4 py-2 text-sm font-medium border-b-2 text-primary-400 border-primary-500 transition-all">
+                    <i class="bi bi-hospital mr-1"></i> Umum & Watermark
+                </button>
+                <button onclick="switchTab('whatsapp')" id="tab-btn-whatsapp"
+                    class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all">
+                    <i class="bi bi-whatsapp mr-1"></i> WhatsApp Gateway
+                </button>
+                <button onclick="switchTab('backup')" id="tab-btn-backup"
+                    class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all">
+                    <i class="bi bi-database-fill mr-1"></i> Backup Database
+                </button>
+            </div>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="p-6">
+            <!-- Tab 1: General & Watermark -->
+            <div id="tab-general" class="tab-content space-y-6">
+                <!-- Enable/Disable Toggle -->
+                <div class="flex items-center justify-between p-4 bg-slate-800/50 rounded-lg border border-slate-700">
+                    <div>
+                        <label class="text-slate-200 font-medium">Aktifkan Watermark</label>
+                        <p class="text-sm text-slate-400 mt-1">Tambahkan logo dan nama RS pada gambar DICOM secara
+                            otomatis</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="watermarkEnabled" class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-slate-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-500">
+                        </div>
+                    </label>
+                </div>
+
+                <!-- Hospital Name -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-2">
+                        <i class="bi bi-hospital"></i> Nama Rumah Sakit
+                    </label>
+                    <input type="text" id="hospitalName"
+                        class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 font-medium placeholder-slate-600 focus:outline-none"
+                        placeholder="Contoh: Rumah Sakit Griya Saras">
+                    <p class="text-xs text-slate-500 mt-1">Nama ini akan ditampilkan di watermark</p>
+                </div>
+
+                <!-- Logo Upload -->
+                <div>
+                    <label class="block text-sm font-bold text-slate-400 mb-2">
+                        <i class="bi bi-image"></i> Logo Rumah Sakit
+                    </label>
+                    <div class="flex items-start gap-4">
+                        <div id="logoPreview"
+                            class="flex-shrink-0 w-32 h-32 bg-slate-900 border-2 border-dashed border-slate-700 rounded-lg flex items-center justify-center overflow-hidden">
+                            <i class="bi bi-image text-4xl text-slate-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <input type="file" id="logoFile" accept="image/png,image/jpeg" class="hidden">
+                            <button onclick="document.getElementById('logoFile').click()"
+                                class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 hover:border-primary-500/30 transition-all font-medium">
+                                <i class="bi bi-upload"></i> Pilih File
+                            </button>
+                            <p class="text-xs text-slate-500 mt-2">Format: PNG/JPEG | 200x200px</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Box -->
+                <div class="p-4 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+                    <div class="flex gap-3">
+                        <i class="bi bi-info-circle text-blue-400 text-xl flex-shrink-0"></i>
+                        <div class="text-sm text-blue-300">
+                            <p class="font-medium mb-1">Cara Kerja Watermark:</p>
+                            <ul class="list-disc list-inside space-y-1 text-blue-300/80">
+                                <li>File DICOM asli tidak akan dimodifikasi</li>
+                                <li>Sistem akan membuat series baru dengan watermark</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: WhatsApp Gateway -->
+            <div id="tab-whatsapp" class="tab-content hidden space-y-6 animate-fade-in">
+                <div
+                    class="flex items-center justify-between p-4 bg-emerald-500/10 rounded-lg border border-emerald-500/20">
+                    <div>
+                        <label class="text-slate-200 font-medium">Aktifkan Notifikasi Otomatis</label>
+                        <p class="text-sm text-slate-400 mt-1">Kirim gambar ke Grup WA saat gambar masuk ke Orthanc</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="whatsappAutoNotify" class="sr-only peer">
+                        <div
+                            class="w-11 h-6 bg-slate-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-500/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500">
+                        </div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-400 mb-2">API URL</label>
+                        <input type="text" id="whatsappUrl"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-primary-500"
+                            placeholder="http://localhost:3000/">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-400 mb-2">WhatsApp Group ID</label>
+                        <input type="text" id="whatsappGroupId"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-primary-500"
+                            placeholder="1203630xxx@g.us">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-bold text-slate-400 mb-2">Device ID</label>
+                        <input type="text" id="whatsappDeviceId"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-primary-500"
+                            placeholder="Enter Device ID">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-400 mb-2">Username</label>
+                        <input type="text" id="whatsappUsername"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-primary-500"
+                            placeholder="admin">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-400 mb-2">Password</label>
+                        <input type="password" id="whatsappPassword"
+                            class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg text-slate-200 focus:outline-none focus:border-primary-500"
+                            placeholder="********">
+                    </div>
+                </div>
+
+                <div class="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
+                    <p class="text-sm text-emerald-300">Konfigurasi ini digunakan untuk menghubungkan sistem dengan
+                        <strong>go-whatsapp-web-multidevice</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Tab 3: Backup Database -->
+            <div id="tab-backup" class="tab-content hidden space-y-6 animate-fade-in">
+                <div class="flex justify-between items-center mb-4">
+                    <p class="text-sm text-slate-400">Manajemen cadangan database PostgreSQL</p>
+                    <form action="{{ url_for('dashboard.create_backup') }}" method="POST"
+                        onsubmit="return confirm('Proses ini mungkin memakan waktu. Lanjutkan?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                        <button type="submit"
+                            class="px-4 py-2 bg-primary-600 hover:bg-primary-500 text-white rounded-lg font-medium text-sm transition-colors shadow-lg shadow-primary-900/20 flex items-center gap-2">
+                            <i class="bi bi-cloud-arrow-up-fill"></i> Backup Sekarang
+                        </button>
+                    </form>
+                </div>
+
+                <div class="overflow-x-auto rounded-lg border border-slate-700/50">
+                    <table class="w-full">
+                        <thead class="bg-slate-800/50 text-slate-400 text-xs uppercase font-semibold">
+                            <tr>
+                                <th class="px-5 py-3 text-left">Nama File</th>
+                                <th class="px-5 py-3 text-left">Tanggal</th>
+                                <th class="px-5 py-3 text-left">Ukuran</th>
+                                <th class="px-5 py-3 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/50">
+                            {% if backups %}
+                            {% for backup in backups %}
+                            <tr class="hover:bg-slate-700/30 transition-colors">
+                                <td class="px-5 py-3 text-sm text-slate-200 font-medium whitespace-nowrap">
+                                    <i class="bi bi-file-earmark-code text-slate-500 mr-2"></i> {{ backup.filename }}
+                                </td>
+                                <td class="px-5 py-3 text-sm text-slate-400">{{ backup.date }}</td>
+                                <td class="px-5 py-3 text-sm text-slate-400">{{ backup.size_mb }} MB</td>
+                                <td class="px-5 py-3 text-right">
+                                    <div class="flex items-center justify-end gap-2">
+                                        <a href="{{ url_for('dashboard.download_backup', filename=backup.filename) }}"
+                                            class="p-2 text-emerald-400 hover:bg-slate-700 rounded-lg transition-colors"
+                                            title="Download">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        <form
+                                            action="{{ url_for('dashboard.delete_backup', filename=backup.filename) }}"
+                                            method="POST" class="inline"
+                                            onsubmit="return confirm('Hapus file ini permanen?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                            <button type="submit"
+                                                class="p-2 text-red-400 hover:bg-slate-700 rounded-lg transition-colors"
+                                                title="Hapus">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="px-5 py-8 text-center text-slate-500 text-sm">
+                                    <i class="bi bi-database-x text-2xl mb-2 block"></i> Belum ada file backup
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Global Action Bar -->
+            <div id="action-bar" class="flex justify-end gap-3 pt-6 border-t border-slate-700 mt-6">
+                <button onclick="window.location.href='/'"
+                    class="px-6 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg border border-slate-700 transition-all font-medium flex items-center gap-2">
+                    <i class="bi bi-x-lg"></i> Batal
+                </button>
+                <button onclick="saveHospitalSettings()"
+                    class="px-6 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg shadow-lg shadow-primary-500/20 transition-all font-medium flex items-center gap-2">
+                    <i class="bi bi-check-lg"></i> Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function switchTab(tabId) {
+        // Update tab buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active', 'text-primary-400', 'border-primary-500');
+            btn.classList.add('text-slate-400', 'border-transparent');
+        });
+        const activeBtn = document.getElementById(`tab-btn-${tabId}`);
+        activeBtn.classList.add('active', 'text-primary-400', 'border-primary-500');
+        activeBtn.classList.remove('text-slate-400', 'border-transparent');
+
+        // Update tab content
+        document.querySelectorAll('.tab-content').forEach(content => {
+            content.classList.add('hidden');
+        });
+        document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+        // Store active tab in session storage
+        sessionStorage.setItem('activeSettingsTab', tabId);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        loadHospitalSettings();
+
+        // Restore active tab
+        const lastTab = sessionStorage.getItem('activeSettingsTab');
+        if (lastTab) switchTab(lastTab);
+
+        // Preview logo when file selected
+        document.getElementById('logoFile').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (event) {
+                    document.getElementById('logoPreview').innerHTML =
+                        `<img src="${event.target.result}" class="w-full h-full object-contain">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    });
+
+    async function loadHospitalSettings() {
+        try {
+            const response = await fetch('/api/v1/settings/hospital', {
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) throw new Error('Failed to load settings');
+
+            const settings = await response.json();
+
+            document.getElementById('watermarkEnabled').checked = settings.watermark_enabled || false;
+            document.getElementById('hospitalName').value = settings.hospital_name || '';
+
+            // WhatsApp settings
+            document.getElementById('whatsappUrl').value = settings.whatsapp_url || '';
+            document.getElementById('whatsappDeviceId').value = settings.whatsapp_device_id || '';
+            document.getElementById('whatsappUsername').value = settings.whatsapp_username || '';
+            document.getElementById('whatsappPassword').value = settings.whatsapp_password || '';
+            document.getElementById('whatsappAutoNotify').checked = settings.whatsapp_auto_notify || false;
+            document.getElementById('whatsappGroupId').value = settings.whatsapp_group_id || '';
+
+            if (settings.hospital_logo_filename) {
+                document.getElementById('logoPreview').innerHTML =
+                    `<img src="/static/uploads/${settings.hospital_logo_filename}" class="w-full h-full object-contain">`;
+            }
+        } catch (error) {
+            console.error('Error loading settings:', error);
+            showNotification('Gagal memuat pengaturan', 'error');
+        }
+    }
+
+    async function saveHospitalSettings() {
+        // Show loading state on button
+        const saveBtn = document.querySelector('button[onclick="saveHospitalSettings()"]');
+        const originalHtml = saveBtn.innerHTML;
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="bi bi-hourglass-split animate-spin"></i> Menyimpan...';
+
+        try {
+            // Collect all fields
+            const settings = {
+                watermark_enabled: document.getElementById('watermarkEnabled').checked,
+                hospital_name: document.getElementById('hospitalName').value,
+                whatsapp_url: document.getElementById('whatsappUrl').value,
+                whatsapp_device_id: document.getElementById('whatsappDeviceId').value,
+                whatsapp_username: document.getElementById('whatsappUsername').value,
+                whatsapp_password: document.getElementById('whatsappPassword').value,
+                whatsapp_auto_notify: document.getElementById('whatsappAutoNotify').checked,
+                whatsapp_group_id: document.getElementById('whatsappGroupId').value
+            };
+
+            const response = await fetch('/api/v1/settings/hospital', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(settings)
+            });
+
+            if (!response.ok) throw new Error('Failed to save settings');
+
+            // Upload logo if changed
+            const logoFile = document.getElementById('logoFile').files[0];
+            if (logoFile) {
+                const formData = new FormData();
+                formData.append('logo', logoFile);
+
+                const logoResponse = await fetch('/api/v1/settings/hospital/logo', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: formData
+                });
+
+                if (!logoResponse.ok) throw new Error('Failed to upload logo');
+            }
+
+            showNotification('Pengaturan berhasil disimpan!', 'success');
+
+            // Reload settings to confirm
+            setTimeout(() => loadHospitalSettings(), 300);
+
+        } catch (error) {
+            console.error('Error saving settings:', error);
+            showNotification('Gagal menyimpan pengaturan: ' + error.message, 'error');
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = originalHtml;
+        }
+    }
+
+    function showNotification(message, type = 'success') {
+        const bgColor = type === 'success' ? 'bg-emerald-500' : 'bg-red-500';
+        const notification = document.createElement('div');
+        notification.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-fade-in`;
+        notification.innerHTML = `
+        <div class="flex items-center gap-2">
+            <i class="bi bi-${type === 'success' ? 'check-circle' : 'x-circle'}"></i>
+            <span>${message}</span>
+        </div>
+    `;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+</script>
+{% endblock %}

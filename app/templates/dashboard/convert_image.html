@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Convert Image to DICOM - DokterTeknoRIS{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Page Header -->
+    <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-slate-100">Convert Image to DICOM</h1>
+        <div class="flex items-center space-x-2">
+            <span class="text-sm text-slate-400">Tools</span>
+            <span class="text-slate-600">/</span>
+            <span class="text-sm text-sky-400">Convert Image</span>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Form Section -->
+        <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 p-6">
+            <h2 class="text-lg font-semibold text-slate-100 mb-4">Upload & Metadata</h2>
+
+            <form id="convertForm" class="space-y-4">
+                <!-- File Upload -->
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Image File (JPG/PNG)</label>
+                    <div class="flex items-center justify-center w-full">
+                        <label for="imageFile"
+                            class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-600 border-dashed rounded-lg cursor-pointer bg-slate-750 hover:bg-slate-700 hover:border-sky-500 transition-colors">
+                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                <svg class="w-8 h-8 mb-4 text-slate-400" aria-hidden="true"
+                                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 16">
+                                    <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2" />
+                                </svg>
+                                <p class="mb-2 text-sm text-slate-400"><span class="font-semibold">Click to
+                                        upload</span> or drag and drop</p>
+                                <p class="text-xs text-slate-500" id="fileName">SVG, PNG, JPG or GIF</p>
+                            </div>
+                            <input id="imageFile" name="file" type="file" class="hidden" accept=".jpg,.jpeg,.png"
+                                required />
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Patient Tag -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Patient ID</label>
+                        <div class="relative">
+                            <input type="text" name="patient_id" id="patientId" required
+                                class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                            <button type="button" onclick="lookupPatient()"
+                                class="absolute right-2 top-2 text-sky-400 hover:text-sky-300">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Accession Number</label>
+                        <div class="relative">
+                            <input type="text" name="accession_number" id="accessionNumber" required
+                                class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                            <button type="button" onclick="generateAccNum()"
+                                class="absolute right-2 top-2 text-sky-400 hover:text-sky-300" title="Generate New">
+                                <i class="fas fa-random"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Patient Name</label>
+                    <input type="text" name="patient_name" id="patientName" required
+                        class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Birth Date</label>
+                        <input type="date" name="birth_date" id="birthDate"
+                            class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Sex</label>
+                        <select name="sex" id="sex"
+                            class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                            <option value="">Select...</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                            <option value="O">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Modality</label>
+                        <select name="modality" id="modality"
+                            class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                            <option value="SC" selected>SC (Secondary Capture)</option>
+                            <option value="OT">OT (Other)</option>
+                            <option value="US">US (Ultrasound)</option>
+                            <option value="ES">ES (Endoscopy)</option>
+                            <option value="XC">XC (External Camera)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Study Date</label>
+                        <input type="date" name="study_date" id="studyDate"
+                            class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-1">Description</label>
+                    <input type="text" name="study_description" id="studyDescription" value="Image Import"
+                        class="bg-slate-900 border border-slate-600 text-slate-100 text-sm rounded-lg focus:ring-sky-500 focus:border-sky-500 block w-full p-2.5">
+                </div>
+
+                <div class="pt-4">
+                    <button type="submit" id="submitBtn"
+                        class="w-full text-white bg-sky-600 hover:bg-sky-700 focus:ring-4 focus:ring-sky-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors flex items-center justify-center">
+                        <i class="fas fa-file-export mr-2"></i> Convert & Send to Orthanc
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="bg-slate-800 rounded-xl shadow-lg border border-slate-700 p-6">
+            <h2 class="text-lg font-semibold text-slate-100 mb-4">Preview & Status</h2>
+
+            <!-- Image Preview -->
+            <div id="imagePreview" class="hidden mb-6">
+                <p class="text-sm text-slate-400 mb-2">Image Preview:</p>
+                <div
+                    class="aspect-video bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center border border-slate-600">
+                    <img id="previewImg" src="" alt="Preview" class="max-h-full max-w-full object-contain">
+                </div>
+            </div>
+
+            <!-- Status Log -->
+            <div id="statusLog"
+                class="bg-slate-900 rounded-lg p-4 font-mono text-xs text-slate-300 h-64 overflow-y-auto border border-slate-700">
+                <div class="text-slate-500">System ready...</div>
+            </div>
+
+            <!-- Orthanc Button -->
+            <div id="orthancLink" class="hidden mt-4">
+                <a href="#" target="_blank"
+                    class="w-full text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-4 focus:ring-emerald-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center transition-colors flex items-center justify-center">
+                    <i class="fas fa-external-link-alt mr-2"></i> Open in Orthanc Viewer
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const fileInput = document.getElementById('imageFile');
+    const fileName = document.getElementById('fileName');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const statusLog = document.getElementById('statusLog');
+    const submitBtn = document.getElementById('submitBtn');
+    const orthancLink = document.getElementById('orthancLink');
+    const form = document.getElementById('convertForm');
+
+    // Utility: Add log
+    function addLog(msg, type = 'info') {
+        const div = document.createElement('div');
+        const timestamp = new Date().toLocaleTimeString();
+        div.className = `mb-1 ${type === 'error' ? 'text-red-400' : type === 'success' ? 'text-emerald-400' : 'text-slate-300'}`;
+        div.innerText = `[${timestamp}] ${msg}`;
+        statusLog.appendChild(div);
+        statusLog.scrollTop = statusLog.scrollHeight;
+    }
+
+    // Utility: Generate Accession Number
+    function generateAccNum() {
+        const timestamp = new Date().toISOString().replace(/[-:T.]/g, '').slice(0, 14);
+        document.getElementById('accessionNumber').value = 'ACC' + timestamp;
+    }
+
+    // File Input Change
+    fileInput.addEventListener('change', function (e) {
+        if (this.files && this.files[0]) {
+            const file = this.files[0];
+            fileName.innerText = file.name;
+
+            // Preview
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewImg.src = e.target.result;
+                imagePreview.classList.remove('hidden');
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Form Submit
+    form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(this);
+
+        // Disable button
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Processing...';
+
+        addLog('Starting conversion...', 'info');
+
+        try {
+            const response = await fetch('/api/v1/tools/image-to-dicom', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Authorization': 'Bearer ' + '{{ current_user.get_token() if current_user.get_token else "" }}' // Basic auth handled by session in browser usually, but let's see
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                addLog('Conversion successful!', 'success');
+                addLog(`Uploaded to Orthanc. Study UID: ${result.orthanc_response.ParentStudy}`, 'success');
+
+                // Show Orthanc Link (Assuming localhost:8042 for now, or use config)
+                // We need the orthanc ID to link directly
+                const orthancId = result.orthanc_response.ID; // This is instance ID, we want Study ID usually but instance works for viewer sometimes
+                // Or better, search by Accession Number in viewer
+
+                // For now just generic viewer link or based on instance
+                addLog('Done.', 'success');
+
+                form.reset();
+                imagePreview.classList.add('hidden');
+                fileName.innerText = 'SVG, PNG, JPG or GIF';
+
+            } else {
+                addLog(`Error: ${result.message}`, 'error');
+            }
+
+        } catch (error) {
+            addLog(`Network Error: ${error.message}`, 'error');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-file-export mr-2"></i> Convert & Send to Orthanc';
+        }
+    });
+
+    // Initial Acc Num
+    if (!document.getElementById('accessionNumber').value) {
+        generateAccNum();
+    }
+
+    // Set default Study Date to today
+    document.getElementById('studyDate').valueAsDate = new Date();
+</script>
+{% endblock %}

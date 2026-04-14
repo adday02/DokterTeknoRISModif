@@ -1,0 +1,12 @@
+{
+    // ... konfigurasi lainnya ...
+    "DicomModalities": {
+        // ... modality lain ...
+        // TAMBAHKAN INI:
+        "DOKTERTEKNORIS": [
+            "ORTHANC",
+            "100.117.85.114",
+            4242
+        ]
+    }
+}

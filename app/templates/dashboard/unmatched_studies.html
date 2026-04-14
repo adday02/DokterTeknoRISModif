@@ -1,0 +1,768 @@
+{% extends "base.html" %}
+
+{% block title %}Unmatched Studies - DokterTeknoRIS{% endblock %}
+{% block page_title %}Unmatched Studies - Manual Linking{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div
+        class="bg-gradient-to-r from-orange-600 to-orange-700 rounded-xl p-6 text-white shadow-lg border border-orange-500/20">
+        <div class="flex items-start justify-between">
+            <div>
+                <h2 class="text-2xl font-bold mb-2">Unmatched Studies</h2>
+                <p class="text-orange-100">Studies yang belum ter-link dengan worklist - perlu manual linking</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 border border-white/20">
+                <div class="flex items-center gap-2">
+                    <i class="bi bi-exclamation-triangle text-xl text-orange-300"></i>
+                    <span class="text-sm font-medium" id="unmatchedCount">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center border border-orange-500/20">
+                    <i class="bi bi-question-circle text-orange-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Unmatched</p>
+                    <p class="text-xl font-bold text-slate-100" id="totalUnmatched">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-emerald-500/10 rounded-lg flex items-center justify-center border border-emerald-500/20">
+                    <i class="bi bi-link-45deg text-emerald-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Linked Today</p>
+                    <p class="text-xl font-bold text-slate-100" id="linkedToday">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center border border-blue-500/20">
+                    <i class="bi bi-calendar-check text-blue-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Pending Worklists</p>
+                    <p class="text-xl font-bold text-slate-100" id="pendingWorklists">0</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-800 rounded-lg border border-slate-700 p-4 shadow-sm">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center border border-purple-500/20">
+                    <i class="bi bi-percent text-purple-400 text-xl"></i>
+                </div>
+                <div>
+                    <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Match Rate</p>
+                    <p class="text-xl font-bold text-slate-100" id="matchRate">0%</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Unmatched Studies Table -->
+    <div class="bg-slate-800 rounded-lg border border-slate-700 shadow-sm">
+        <div class="border-b border-slate-700 px-6 py-4 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                <i class="bi bi-list-ul text-primary-500"></i>
+                Daftar Unmatched Studies
+            </h3>
+            <div class="flex gap-2 items-center">
+                <!-- Keyword Search -->
+                <div class="flex items-center gap-2 bg-slate-900/50 p-1.5 rounded-lg border border-slate-700/50">
+                    <i class="bi bi-search text-slate-500 ml-2"></i>
+                    <input type="text" id="keywordSearch" placeholder="Search patient ID, name, or accession..."
+                        class="bg-transparent border-none text-slate-200 text-sm focus:outline-none focus:ring-0 w-64 placeholder-slate-500"
+                        onkeypress="if(event.key === 'Enter') loadUnmatchedStudies()">
+                </div>
+
+                <!-- Date Filter -->
+                <div class="flex items-center gap-2 mr-2 bg-slate-900/50 p-1.5 rounded-lg border border-slate-700/50">
+                    <input type="date" id="startDate"
+                        class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <span class="text-slate-500">-</span>
+                    <input type="date" id="endDate"
+                        class="bg-slate-800 border border-slate-600 rounded px-2 py-1 text-slate-200 text-sm focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                    <button onclick="loadUnmatchedStudies()"
+                        class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1 rounded text-sm font-medium transition-colors border border-slate-600">
+                        <i class="bi bi-funnel-fill"></i> Filter
+                    </button>
+                </div>
+
+                <button onclick="autoSyncStudies()"
+                    class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-emerald-900/20">
+                    <i class="bi bi-magic"></i>
+                    Auto-Sync
+                </button>
+                <button onclick="manualSyncFromOrthanc()"
+                    class="bg-blue-600 hover:bg-blue-500 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-blue-900/20">
+                    <i class="bi bi-cloud-download"></i>
+                    Manual Sync
+                </button>
+                <button onclick="loadUnmatchedStudies()"
+                    class="bg-primary-600 hover:bg-primary-500 text-white font-medium py-2 px-4 rounded-lg transition-colors flex items-center gap-2 shadow-lg shadow-primary-900/20">
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-slate-900/50 border-b border-slate-700">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Patient ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Patient Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Study Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Modality</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Accession</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Received</th>
+                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-400 uppercase">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="unmatchedTableBody" class="divide-y divide-slate-700/50">
+                    <tr>
+                        <td colspan="7" class="px-6 py-12 text-center text-slate-500">
+                            <i class="bi bi-inbox text-4xl mb-2"></i>
+                            <p class="font-medium text-slate-400">Loading...</p>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Link Modal -->
+<div id="linkModal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div
+        class="bg-slate-800 rounded-xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden border border-slate-700">
+        <!-- Modal Header -->
+        <div
+            class="bg-gradient-to-r from-primary-600 to-primary-700 px-6 py-4 text-white border-b border-primary-500/20">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <i class="bi bi-link-45deg"></i>
+                    Manual Link Study to Worklist
+                </h3>
+                <button onclick="closeLinkModal()" class="text-white/80 hover:text-white transition-colors">
+                    <i class="bi bi-x-lg text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="p-6 overflow-y-auto max-h-[calc(90vh-180px)]">
+            <!-- Study Info -->
+            <div class="bg-slate-900 rounded-lg p-4 mb-6 border border-slate-700">
+                <h4 class="font-bold text-slate-100 mb-3 text-sm uppercase tracking-wider">Study Information</h4>
+                <div class="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <span class="text-slate-400 font-medium block mb-1">Patient ID</span>
+                        <span class="font-mono text-slate-200 bg-slate-800 px-2 py-1 rounded inline-block"
+                            id="modalPatientId">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-medium block mb-1">Patient Name</span>
+                        <span class="font-medium text-slate-200" id="modalPatientName">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-medium block mb-1">Study Date</span>
+                        <span class="font-medium text-slate-200" id="modalStudyDate">-</span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 font-medium block mb-1">Modality</span>
+                        <span class="font-medium text-slate-200" id="modalModality">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search Worklists -->
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-slate-300 mb-2">Search Worklists</label>
+                <div class="flex gap-2">
+                    <input type="text" id="worklistSearch" placeholder="Search by patient ID, name, or accession..."
+                        class="flex-1 px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 placeholder-slate-500 focus:outline-none">
+                    <button onclick="searchWorklists()"
+                        class="bg-primary-600 hover:bg-primary-500 text-white px-6 py-2 rounded-lg font-bold transition-colors shadow-lg shadow-primary-900/20">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worklists Table -->
+            <div class="border border-slate-700 rounded-lg overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-slate-900 border-b border-slate-700">
+                        <tr>
+                            <th class="px-4 py-2 text-left text-xs font-bold text-slate-400">Accession</th>
+                            <th class="px-4 py-2 text-left text-xs font-bold text-slate-400">Patient</th>
+                            <th class="px-4 py-2 text-left text-xs font-bold text-slate-400">Date</th>
+                            <th class="px-4 py-2 text-left text-xs font-bold text-slate-400">Study</th>
+                            <th class="px-4 py-2 text-left text-xs font-bold text-slate-400">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="worklistsTableBody" class="divide-y divide-slate-700 bg-slate-800">
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                                <p class="font-medium">Search for worklists...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Notes -->
+            <div class="mt-4">
+                <label class="block text-sm font-bold text-slate-300 mb-2">Notes (Optional)</label>
+                <textarea id="linkNotes" rows="3"
+                    class="w-full px-4 py-2 bg-slate-900 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-slate-200 placeholder-slate-500 focus:outline-none"
+                    placeholder="Add notes for this manual link..."></textarea>
+            </div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="border-t border-slate-700 px-6 py-4 bg-slate-900/50 flex justify-end gap-2">
+            <button onclick="closeLinkModal()"
+                class="px-4 py-2 border border-slate-600 rounded-lg text-slate-300 font-bold hover:bg-slate-700 transition-colors">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- AI Modal -->
+<div id="aiModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 rounded-2xl shadow-2xl max-w-4xl w-full mx-auto overflow-hidden border border-slate-700"
+        id="aiModalContent">
+        <!-- Content injected by JS -->
+    </div>
+</div>
+
+
+<!-- Toast -->
+<div id="toast"
+    class="fixed bottom-4 right-4 bg-slate-800 border border-slate-700 rounded-lg shadow-xl p-4 transform translate-y-20 opacity-0 transition-all duration-300 z-50 max-w-md">
+    <div class="flex items-start gap-3">
+        <div id="toastIcon"></div>
+        <div class="flex-1">
+            <p id="toastTitle" class="font-semibold text-slate-100 mb-1"></p>
+            <p id="toastMessage" class="text-sm text-slate-400"></p>
+        </div>
+        <button onclick="hideToast()" class="text-slate-500 hover:text-slate-300 transition-colors">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let currentStudy = null;
+    let unmatchedStudies = [];
+
+    // Toast functions
+    function showToast(type, title, message) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toastIcon');
+        const toastTitle = document.getElementById('toastTitle');
+        const toastMessage = document.getElementById('toastMessage');
+
+        const icons = {
+            success: '<i class="bi bi-check-circle-fill text-emerald-500 text-xl"></i>',
+            error: '<i class="bi bi-x-circle-fill text-red-500 text-xl"></i>',
+            info: '<i class="bi bi-info-circle-fill text-blue-500 text-xl"></i>',
+            warning: '<i class="bi bi-exclamation-triangle-fill text-amber-500 text-xl"></i>'
+        };
+
+        icon.innerHTML = icons[type] || icons.info;
+        toastTitle.textContent = title;
+        toastMessage.textContent = message;
+
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => hideToast(), 5000);
+    }
+
+    function hideToast() {
+        const toast = document.getElementById('toast');
+        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    // Load unmatched studies
+    async function loadUnmatchedStudies() {
+        try {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const keyword = document.getElementById('keywordSearch').value.trim();
+
+            let url = '/api/v1/studies/unmatched?limit=100';
+            if (startDate) url += `&start_date=${startDate}`;
+            if (endDate) url += `&end_date=${endDate}`;
+            if (keyword) url += `&search=${encodeURIComponent(keyword)}`;
+
+            const response = await fetch(url, {
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) throw new Error('Failed to load studies');
+
+            const data = await response.json();
+            unmatchedStudies = data.data || [];
+
+            renderUnmatchedStudies();
+            updateStats();
+        } catch (error) {
+            showToast('error', 'Error', 'Failed to load unmatched studies: ' + error.message);
+        }
+    }
+
+    // Render unmatched studies table
+    function renderUnmatchedStudies() {
+        const tbody = document.getElementById('unmatchedTableBody');
+
+        if (unmatchedStudies.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="7" class="px-6 py-12 text-center text-slate-500">
+                        <i class="bi bi-check-circle text-4xl text-emerald-500 mb-2"></i>
+                        <p class="font-medium text-slate-400">No unmatched studies! All studies are linked.</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = unmatchedStudies.map(study => `
+            <tr class="hover:bg-slate-700/50 transition-colors border-b border-slate-700/50 last:border-0">
+                <td class="px-6 py-4 text-sm font-bold text-slate-200 font-mono">${study.patient_id || '-'}</td>
+                <td class="px-6 py-4 text-sm font-medium text-slate-300">${study.patient_name || '-'}</td>
+                <td class="px-6 py-4 text-sm font-medium text-slate-400">${study.study_date || '-'}</td>
+                <td class="px-6 py-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                        ${study.modality || 'N/A'}
+                    </span>
+                </td>
+                <td class="px-6 py-4 text-sm font-bold text-slate-200">${study.accession_number || '-'}</td>
+                <td class="px-6 py-4 text-sm text-slate-500 font-medium">${formatDate(study.received_at)}</td>
+                <td class="px-6 py-4">
+                    <div class="flex gap-2">
+                        <button onclick='openLinkModal(${JSON.stringify(study)})' 
+                            class="bg-primary-600 hover:bg-primary-500 text-white px-3 py-1.5 rounded text-sm flex items-center gap-1 font-bold shadow-lg shadow-primary-900/20 transition-colors">
+                            <i class="bi bi-link-45deg"></i>
+                            Link
+                        </button>
+                        ${study.viewer_url ? `
+                        <a href="${study.viewer_url}" target="_blank"
+                            class="bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded text-sm flex items-center gap-1 font-bold border border-slate-600 transition-colors">
+                            <i class="bi bi-eye"></i>
+                            View
+                        </a>
+                        ` : ''}
+                        <button onclick='runAIAnalysis(${JSON.stringify(study)})'
+                            class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded text-sm flex items-center gap-1 font-bold shadow-lg shadow-purple-900/20 transition-colors">
+                            <i class="bi bi-stars"></i>
+                            AI
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // AI Analysis Modal
+    let currentAIStudy = null;
+    let lastOriginalReport = "";
+
+    async function runAIAnalysis(study) {
+        currentAIStudy = study;
+
+        // Show loading state
+        showToast('info', 'Processing', 'AI Analysis running...');
+
+        const modal = document.getElementById('aiModal');
+        modal.classList.remove('hidden');
+
+        document.getElementById('aiModalContent').innerHTML = `
+            <div class="text-center py-12">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500 mb-4"></div>
+                <h3 class="text-xl font-bold text-white mb-2">Analyzing Medical Images...</h3>
+                <p class="text-slate-400">Our AI model is checking for abnormalities.</p>
+            </div>
+         `;
+
+        try {
+            const response = await fetch(`/api/v1/ai/analyze/${study.study_instance_uid}`, {
+                method: 'POST',
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) throw new Error('Analysis failed');
+
+            const data = await response.json();
+            renderAIResults(data.data);
+
+        } catch (error) {
+            console.error(error);
+            showToast('error', 'Error', 'AI Analysis failed: ' + error.message);
+            document.getElementById('aiModalContent').innerHTML = `
+                <div class="text-center py-12 text-red-500">
+                    <i class="bi bi-exclamation-triangle text-5xl mb-4"></i>
+                    <h3 class="text-xl font-bold mb-2">Analysis Failed</h3>
+                    <p class="text-slate-400">${error.message}</p>
+                    <button onclick="closeAIModal()" class="mt-6 px-4 py-2 bg-slate-700 text-white rounded-lg">Close</button>
+                </div>
+             `;
+        }
+    }
+
+    function renderAIResults(results) {
+        const findings = results.findings;
+        const confidence = (results.confidence_score * 100).toFixed(1);
+        const isNormal = findings.alert_level === 'normal';
+        const colorClass = isNormal ? 'emerald' : (findings.alert_level === 'critical' ? 'red' : 'amber');
+
+        // Store original report for verification comparison
+        lastOriginalReport = findings.details[0];
+
+        // Image preview URL
+        const previewUrl = `/api/v1/studies/${results.study_instance_uid}/instance-preview`;
+
+        document.getElementById('aiModalContent').innerHTML = `
+            <div class="flex h-[500px]">
+                <!-- Image Section -->
+                 <div class="w-1/3 bg-black flex items-center justify-center border-r border-slate-700 p-4">
+                    <img src="${previewUrl}" class="max-h-full max-w-full object-contain rounded-lg border border-slate-700 shadow-2xl">
+                </div>
+                
+                <!-- Content Section -->
+                <div class="w-2/3 p-6 overflow-y-auto">
+                     <!-- Header -->
+                     <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-700">
+                        <div>
+                            <h3 class="text-2xl font-bold text-white flex items-center gap-2">
+                                <i class="bi bi-robot text-purple-400"></i>
+                                AI Analysis Result
+                            </h3>
+                            <p class="text-slate-400 text-sm mt-1">Model: ${results.model_name}</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-3xl font-bold text-${colorClass}-500">${confidence}%</div>
+                            <div class="text-xs text-slate-500 uppercase tracking-wider">Confidence</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Summary -->
+                    <div class="bg-slate-900 border border-slate-700 rounded-xl p-6 mb-6">
+                        <div class="flex items-start gap-4">
+                            <div class="p-3 bg-purple-500/20 rounded-full text-purple-400">
+                                <i class="bi bi-pencil-square text-2xl"></i>
+                            </div>
+                            <div class="w-full">
+                                <h4 class="text-lg font-bold text-slate-200 mb-2">Radiology Report (Draft - Editable)</h4>
+                                <textarea id="aiReportText" rows="10" 
+                                    class="w-full bg-slate-800 p-4 rounded-lg border border-slate-700 text-slate-300 font-mono text-sm leading-relaxed shadow-inner focus:ring-2 focus:ring-purple-500 focus:outline-none resize-none"
+                                    placeholder="Report content...">${findings.details[0]}</textarea>
+                                <p class="text-xs text-slate-500 mt-2 italic">* Silakan koreksi hasil sebelum disimpan.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="flex justify-end gap-3 pt-2">
+                        <button onclick="closeAIModal()" class="px-5 py-2.5 rounded-lg border border-slate-600 text-slate-300 font-bold hover:bg-slate-700 transition">
+                            Close
+                        </button>
+                         <button onclick="saveVerifiedReport()" class="px-5 py-2.5 rounded-lg bg-emerald-600 text-white font-bold hover:bg-emerald-500 transition shadow-lg shadow-emerald-900/20">
+                            <i class="bi bi-check-circle-fill mr-1"></i> Verifikasi & Simpan
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async function saveVerifiedReport() {
+        if (!currentAIStudy) return;
+
+        const correctedReport = document.getElementById('aiReportText').value;
+        const btn = event.currentTarget; // Get button to show loading state
+
+        // Disable button
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<i class="bi bi-hourglass-split animate-spin"></i> Saving...';
+
+        try {
+            const response = await fetch('/api/v1/ai/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    study_instance_uid: currentAIStudy.study_instance_uid,
+                    original_report: lastOriginalReport,
+                    corrected_report: correctedReport
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to save feedback');
+
+            showToast('success', 'Tersimpan!', 'Feedback disimpan. AI akan belajar dari koreksi ini.');
+            closeAIModal();
+
+        } catch (error) {
+            showToast('error', 'Error', error.message);
+            // Reset button
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        }
+    }
+
+    function closeAIModal() {
+        document.getElementById('aiModal').classList.add('hidden');
+    }
+
+
+    // Open link modal
+    function openLinkModal(study) {
+        currentStudy = study;
+
+        document.getElementById('modalPatientId').textContent = study.patient_id || '-';
+        document.getElementById('modalPatientName').textContent = study.patient_name || '-';
+        document.getElementById('modalStudyDate').textContent = study.study_date || '-';
+        document.getElementById('modalModality').textContent = study.modality || '-';
+
+        document.getElementById('linkModal').classList.remove('hidden');
+
+        // Auto-search worklists based on patient ID
+        if (study.patient_id) {
+            document.getElementById('worklistSearch').value = study.patient_id;
+            searchWorklists();
+        }
+    }
+
+    // Close link modal
+    function closeLinkModal() {
+        document.getElementById('linkModal').classList.add('hidden');
+        currentStudy = null;
+        document.getElementById('linkNotes').value = '';
+    }
+
+    // Search worklists
+    async function searchWorklists() {
+        const query = document.getElementById('worklistSearch').value;
+
+        if (!query) {
+            showToast('warning', 'Warning', 'Please enter search query');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/v1/worklists?search=${encodeURIComponent(query)}`, {
+                credentials: 'same-origin'
+            });
+
+            if (!response.ok) throw new Error('Failed to search worklists');
+
+            const data = await response.json();
+            renderWorklists(data.data || []);
+        } catch (error) {
+            showToast('error', 'Error', 'Failed to search worklists: ' + error.message);
+        }
+    }
+
+    // Render worklists in modal
+    function renderWorklists(worklists) {
+        const tbody = document.getElementById('worklistsTableBody');
+
+        if (worklists.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+                        <p class="font-medium text-slate-400">No worklists found</p>
+                    </td>
+                </tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = worklists.map(wl => `
+            <tr class="hover:bg-slate-700/50 transition-colors border-b border-slate-700/50 last:border-0">
+                <td class="px-4 py-2 text-sm font-bold text-slate-200 border-r border-slate-700/50 font-mono">${wl.accession_number}</td>
+                <td class="px-4 py-2 text-sm font-medium text-slate-300">${wl.patient?.patient_name || '-'}</td>
+                <td class="px-4 py-2 text-sm text-slate-400">${wl.scheduled_date}</td>
+                <td class="px-4 py-2 text-sm text-slate-300">${wl.study?.description || '-'}</td>
+                <td class="px-4 py-2">
+                    <button onclick="linkStudyToWorklist(${wl.id})"
+                        class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded text-sm font-bold shadow-lg shadow-emerald-900/20 transition-colors">
+                        Link
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Link study to worklist
+    async function linkStudyToWorklist(worklistId) {
+        if (!currentStudy) return;
+
+        const notes = document.getElementById('linkNotes').value;
+
+        try {
+            const response = await fetch('/api/v1/studies/link', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                    study_id: currentStudy.id,
+                    worklist_id: worklistId,
+                    notes: notes
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to link study');
+
+            const data = await response.json();
+
+            showToast('success', 'Success!', 'Study linked to worklist successfully');
+            closeLinkModal();
+            loadUnmatchedStudies(); // Refresh list
+        } catch (error) {
+            showToast('error', 'Error', 'Failed to link study: ' + error.message);
+        }
+    }
+
+    // Update stats
+    function updateStats() {
+        document.getElementById('totalUnmatched').textContent = unmatchedStudies.length;
+        document.getElementById('unmatchedCount').textContent = unmatchedStudies.length;
+    }
+
+    // Format date
+    function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        const date = new Date(dateStr);
+        return date.toLocaleDateString('id-ID', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    // Auto-sync unmatched studies
+    async function autoSyncStudies() {
+        if (unmatchedStudies.length === 0) {
+            showToast('info', 'No Action Needed', 'No unmatched studies to sync');
+            return;
+        }
+
+        // Show progress toast
+        showToast('info', 'Auto-Syncing...', `Processing ${unmatchedStudies.length} unmatched studies...`);
+
+        try {
+            const response = await fetch('/api/v1/studies/auto-sync', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (!response.ok) throw new Error('Auto-sync failed');
+
+            const data = await response.json();
+
+            if (data.success) {
+                // Show detailed results
+                const message = `Matched: ${data.matched} | Skipped: ${data.skipped}${data.errors.length > 0 ? ` | Errors: ${data.errors.length}` : ''}`;
+
+                if (data.matched > 0) {
+                    showToast('success', 'Auto-Sync Complete!', message);
+                } else {
+                    showToast('warning', 'No Matches Found', message);
+                }
+
+                // Refresh the list
+                loadUnmatchedStudies();
+            } else {
+                showToast('error', 'Sync Failed', data.message || 'Unknown error');
+            }
+        } catch (error) {
+            showToast('error', 'Error', 'Failed to auto-sync: ' + error.message);
+        }
+    }
+
+
+    // Manual Sync from Orthanc
+    async function manualSyncFromOrthanc() {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+
+        let msg = 'Fetching recent studies (Last 2 days)...';
+        let payload = { days: 2 };
+
+        if (startDate && endDate) {
+            msg = `Fetching studies from ${startDate} to ${endDate}...`;
+            payload = {
+                start_date: startDate,
+                end_date: endDate
+            };
+        }
+
+        showToast('info', 'Syncing from Orthanc...', msg);
+
+        try {
+            const response = await fetch('/api/v1/studies/sync-from-orthanc', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('Sync failed');
+
+            const data = await response.json();
+
+            if (data.success) {
+                if (data.imported > 0) {
+                    showToast('success', 'Sync Complete', `Imported ${data.imported} new studies from Orthanc.`);
+                    loadUnmatchedStudies();
+                } else {
+                    showToast('info', 'Sync Complete', 'No new studies found in Orthanc for the selected period.');
+                }
+            } else {
+                showToast('error', 'Sync Failed', data.message);
+            }
+        } catch (error) {
+            showToast('error', 'Error', 'Failed to sync from Orthanc: ' + error.message);
+        }
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function () {
+        // Set default date to today
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').value = today;
+        document.getElementById('endDate').value = today;
+
+        loadUnmatchedStudies();
+    });
+</script>
+{% endblock %}

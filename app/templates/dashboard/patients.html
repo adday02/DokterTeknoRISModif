@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Pasien - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Manajemen Pasien{% endblock %}
+
+{% block content %}
+<div class="card-dark rounded-xl overflow-hidden shadow-lg">
+    <div class="px-5 py-4 border-b border-slate-700/50 flex items-center justify-between">
+        <h5 class="font-semibold text-slate-100">Daftar Pasien</h5>
+        <button onclick="openModal()"
+            class="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 shadow-lg shadow-primary-900/20">
+            <i class="bi bi-plus-lg"></i>
+            Tambah Pasien
+        </button>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-800/50">
+                <tr class="text-left text-slate-400 text-sm">
+                    <th class="px-5 py-3 font-medium">No. RM</th>
+                    <th class="px-5 py-3 font-medium">Nama Pasien</th>
+                    <th class="px-5 py-3 font-medium">Tanggal Lahir</th>
+                    <th class="px-5 py-3 font-medium">Jenis Kelamin</th>
+                    <th class="px-5 py-3 font-medium">Telepon</th>
+                    <th class="px-5 py-3 font-medium">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="patientsTable" class="divide-y divide-slate-700/50">
+                <tr>
+                    <td colspan="6" class="text-center py-8 text-slate-500">
+                        <div
+                            class="inline-block w-6 h-6 border-2 border-slate-600 border-t-primary-500 rounded-full animate-spin">
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Patient Modal -->
+<div id="patientModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-lg relative">
+            <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+                <h5 class="font-semibold text-slate-100 text-lg">Tambah Pasien Baru</h5>
+                <button onclick="closeModal()"
+                    class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-700 rounded-lg transition-colors">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <form id="patientForm" class="p-6 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">No. Rekam Medis *</label>
+                        <input type="text" name="patient_id" required placeholder="RM001"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 placeholder-slate-600">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Jenis Kelamin</label>
+                        <select name="sex"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500">
+                            <option value="">-</option>
+                            <option value="M">Laki-laki</option>
+                            <option value="F">Perempuan</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-1">Nama Lengkap *</label>
+                    <input type="text" name="patient_name" required placeholder="Nama lengkap pasien"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 placeholder-slate-600">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Tanggal Lahir</label>
+                        <input type="date" name="birth_date"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 [color-scheme:dark]">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Telepon</label>
+                        <input type="tel" name="phone" placeholder="08xx"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 placeholder-slate-600">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-400 mb-1">Alamat</label>
+                    <textarea name="address" rows="2" placeholder="Alamat lengkap"
+                        class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 placeholder-slate-600 resize-none"></textarea>
+                </div>
+            </form>
+            <div class="px-6 py-4 border-t border-slate-700 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeModal()"
+                    class="px-4 py-2 text-slate-400 hover:text-slate-200 hover:bg-slate-700 rounded-lg font-medium text-sm transition-colors">Batal</button>
+                <button type="submit" form="patientForm"
+                    class="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors shadow-lg shadow-primary-900/20">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        loadPatients();
+        document.getElementById('patientForm').addEventListener('submit', handleFormSubmit);
+    });
+
+    function openModal() {
+        document.getElementById('patientModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('patientModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        document.getElementById('patientForm').reset();
+    }
+
+    function loadPatients() {
+        fetch('/api/v1/patients')
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) renderPatientsTable(data.data);
+            })
+            .catch(err => {
+                document.getElementById('patientsTable').innerHTML = '<tr><td colspan="6" class="text-center text-red-400 py-8">Gagal memuat data</td></tr>';
+            });
+    }
+
+    function renderPatientsTable(patients) {
+        const tbody = document.getElementById('patientsTable');
+        if (patients.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="6" class="text-center text-slate-500 py-8">Tidak ada data pasien</td></tr>';
+            return;
+        }
+        tbody.innerHTML = patients.map(p => `
+            <tr class="hover:bg-slate-700/50 border-b border-slate-700/50 last:border-0 transition-colors">
+                <td class="px-5 py-3"><code class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-sm border border-slate-700">${p.patient_id}</code></td>
+                <td class="px-5 py-3 text-slate-200 font-medium">${p.patient_name}</td>
+                <td class="px-5 py-3 text-slate-400">${p.birth_date || '-'}</td>
+                <td class="px-5 py-3">${p.sex === 'M' ? '<span class="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded text-xs">Laki-laki</span>' : p.sex === 'F' ? '<span class="bg-pink-500/10 text-pink-400 border border-pink-500/20 px-2 py-0.5 rounded text-xs">Perempuan</span>' : '-'}</td>
+                <td class="px-5 py-3 text-slate-400">${p.phone || '-'}</td>
+                <td class="px-5 py-3">
+                    <button onclick="deletePatient(${p.id})" class="p-2 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors"><i class="bi bi-trash"></i></button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+        fetch('/api/v1/patients', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Basic ' + btoa('admin:admin123') },
+            body: JSON.stringify(data)
+        })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) { closeModal(); loadPatients(); }
+                else alert('Error: ' + data.message);
+            });
+    }
+
+    function deletePatient(id) {
+        if (!confirm('Hapus pasien ini?')) return;
+        fetch(`/api/v1/patients/${id}`, { method: 'DELETE', headers: { 'Authorization': 'Basic ' + btoa('admin:admin123') } })
+            .then(r => r.json()).then(data => { if (data.success) loadPatients(); });
+    }
+</script>
+{% endblock %}

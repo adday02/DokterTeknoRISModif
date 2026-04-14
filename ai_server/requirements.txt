@@ -1,0 +1,14 @@
+fastapi==0.109.0
+uvicorn==0.27.0
+python-multipart
+llama-cpp-python
+huggingface_hub
+Pillow
+pylibjpeg
+pylibjpeg-libjpeg
+pylibjpeg-openjpeg
+monai>=1.3.0
+torch>=2.2.0
+pydicom==2.4.4
+numpy==1.26.3
+pillow==10.2.0

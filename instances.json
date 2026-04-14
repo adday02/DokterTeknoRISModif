@@ -1,0 +1,200 @@
+   {
+      "FileSize" : 2117160,
+      "FileUuid" : "c12dce93-2a5b-46ed-ac61-004b670faf81",
+      "ID" : "fe53efc2-23a03aee-6c6bd419-f56095fb-76cab54f",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.7230010.3.1.4.313263360.1.1768560580.786895"
+      },
+      "ModifiedFrom" : "e4220477-4c602f53-61c7dd16-c63a7c0d-45b77e40",
+      "ParentSeries" : "bfdcbcb9-0445f124-14966e59-49c5f32e-d96c1cbf",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2117108,
+      "FileUuid" : "fe3e6f20-4127-46e4-b250-75752c6f16c7",
+      "ID" : "fe555e2f-dc2d5b1f-7bf975e3-8b6d6045-6258a6a3",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.316.4695.7600411.24903680"
+      },
+      "ParentSeries" : "14698b93-1b20436e-4de27029-b4cdf16e-659d111c",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2117116,
+      "FileUuid" : "582ab492-9899-4048-b61f-c5320cbd8528",
+      "ID" : "fe575162-2d812c22-5c351ac8-9d53dd9b-b2947339",
+      "IndexInSeries" : 9,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "9",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.202.27476.5564297.24903680"
+      },
+      "ParentSeries" : "6791defe-74d9e306-79f83150-40235694-8cd4c347",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116904,
+      "FileUuid" : "89c42bc6-c88c-403f-a74e-49aa1719fb53",
+      "ID" : "fe5953f0-21a65762-e58a767a-9d9d9511-999185d6",
+      "IndexInSeries" : 2,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "2",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.221.47790.2653632.24903680"
+      },
+      "ParentSeries" : "abe5997d-cff690a8-ab2721b3-70fc680c-72bb0c15",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116918,
+      "FileUuid" : "f1219bd7-798b-47d0-9821-4139541a9c5d",
+      "ID" : "fe68bc79-e17dc485-b1587b58-5348e4dd-1f449c4a",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.352.6865.6125345.24903680"
+      },
+      "ParentSeries" : "7a1300d2-1eeda29a-6ae38ff5-6083a936-897500f1",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116914,
+      "FileUuid" : "d95126cd-31a8-40e6-9fa3-156afd3acffb",
+      "ID" : "fe8f54cb-620a5807-4b7f2229-32a86bdc-fef5a681",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.249.40514.2503517.24903680"
+      },
+      "ParentSeries" : "c23b924d-80f6069f-280ea1f6-4b9a2b97-ae4b4ed8",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2117094,
+      "FileUuid" : "5b1b9b04-8d02-45e6-b408-ad29f410b5ac",
+      "ID" : "fea5c1d2-06774552-ba7ff296-c1a91f83-97386e26",
+      "IndexInSeries" : 2,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "2",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.209.43934.3668040.24903680"
+      },
+      "ParentSeries" : "eccd91dc-51ff8a36-87785362-937c20e3-c193a4fc",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116956,
+      "FileUuid" : "afe846e5-a1e3-4596-ab97-9af71739725e",
+      "ID" : "feac83aa-a2ae38c8-bb898b69-cdd60761-0425b276",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.7230010.3.1.4.313263360.1.1768560579.786881"
+      },
+      "ModifiedFrom" : "31e90572-852bdb4b-6c479ea0-3a778c42-65286542",
+      "ParentSeries" : "51b6dc11-1b9cca52-2ce397b8-58099a72-5a2768ba",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116898,
+      "FileUuid" : "4dd6df75-66fd-420e-947e-a05dde2e8171",
+      "ID" : "fecc596a-949af928-b4300329-55413cc8-7ec98e8b",
+      "IndexInSeries" : 2,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "2",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.231.40557.3375008.24903680"
+      },
+      "ParentSeries" : "5daad378-d613c7dc-4e345cb9-2e4667b7-90f8f29b",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116908,
+      "FileUuid" : "a0bb15b9-0453-4da8-b91f-0e98bb0298f0",
+      "ID" : "ff3d72ff-c8cd4ea7-0f5015d1-45c7830d-4efa0656",
+      "IndexInSeries" : 5,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "5",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.327.45444.2339210.24903680"
+      },
+      "ParentSeries" : "83f9855a-7856fddc-0476198c-6189b89d-32524f77",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116926,
+      "FileUuid" : "2df4ec3d-6065-4c41-b2d5-5d4c712445c8",
+      "ID" : "ff4fdfdf-e451ff92-1011aa7d-5c2d44e3-70ef5522",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.359.47802.2217810.24903680"
+      },
+      "ParentSeries" : "2e220632-d2202b2a-ac079782-6615a120-b61d5042",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2117158,
+      "FileUuid" : "b0994174-e3fa-4fc1-96c1-5571fca47b0a",
+      "ID" : "ff583e97-b9564b0e-75b5a267-cee61328-a6f33d85",
+      "IndexInSeries" : 3,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "3",
+         "SOPInstanceUID" : "1.2.276.0.7230010.3.1.4.313263360.1.1768560582.787150"
+      },
+      "ModifiedFrom" : "bc4ca969-4e767449-5e5a64a3-8775a30a-59ae012b",
+      "ParentSeries" : "12968fe5-6a9cb867-7b81bbbf-be35ab86-1d39de86",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116912,
+      "FileUuid" : "286d3c89-ecaa-4905-8f2d-732ba5f46b73",
+      "ID" : "ff58bd88-0cea7cab-e521e976-c56ea757-e7db05be",
+      "IndexInSeries" : 4,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "4",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.352.5089.849716.24903680"
+      },
+      "ParentSeries" : "ebb7827b-e64cc323-8df573be-02b61557-8b6e59f4",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116958,
+      "FileUuid" : "caa54794-cd63-411f-880f-de7d8686a2d4",
+      "ID" : "ff6f1954-6a60fc1a-b91408d8-95c69734-d37f8b46",
+      "IndexInSeries" : 5,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "5",
+         "SOPInstanceUID" : "1.2.276.0.7230010.3.1.4.313263360.1.1768560582.787102"
+      },
+      "ModifiedFrom" : "af62bdee-dfb635a4-dd5e25b7-13e53f46-9d163508",
+      "ParentSeries" : "8f9d0913-78bdcafc-260d8ab9-8e13587d-a7493aaa",
+      "Type" : "Instance"
+   },
+   {
+      "FileSize" : 2116892,
+      "FileUuid" : "f6f91893-0ba3-4e39-bd12-85a019a73221",
+      "ID" : "ffdd849b-5d10ab31-29956b87-b0718c07-c3f3fb51",
+      "IndexInSeries" : 2,
+      "Labels" : [],
+      "MainDicomTags" : {
+         "InstanceNumber" : "2",
+         "SOPInstanceUID" : "1.2.276.0.26.1.1.1.2.2025.224.9754.6118412.24903680"
+      },
+      "ParentSeries" : "c247b367-57e7a383-aea2720e-f47a0a26-21f158ff",
+      "Type" : "Instance"
+   }
+]

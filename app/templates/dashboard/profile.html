@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Profil - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Edit Profil{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="card-dark rounded-xl p-6 shadow-xl border border-slate-700">
+        <h2 class="text-xl font-semibold mb-6 flex items-center gap-3">
+            <i class="bi bi-person-gear text-primary-400"></i>
+            Edit Profil Pengguna
+        </h2>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for category, message in messages %}
+            <div class="p-4 rounded-lg flex items-center gap-3 {% if category == 'success' %}bg-green-500/10 text-green-400 border border-green-500/20{% else %}bg-red-500/10 text-red-400 border border-red-500/20{% endif %}">
+                <i class="bi {% if category == 'success' %}bi-check-circle{% else %}bi-exclamation-circle{% endif %} text-xl"></i>
+                <p>{{ message }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('dashboard.profile') }}" class="space-y-6">
+            <!-- Full Name -->
+            <div>
+                <label for="full_name" class="block text-sm font-medium text-slate-400 mb-2">Nama Lengkap</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="bi bi-person-vcard text-slate-500"></i>
+                    </div>
+                    <input type="text" name="full_name" id="full_name" value="{{ current_user.full_name or '' }}" required
+                        class="block w-full pl-10 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm text-slate-200 placeholder-slate-500 transition-colors">
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div>
+                <label for="username" class="block text-sm font-medium text-slate-400 mb-2">Username</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="bi bi-person text-slate-500"></i>
+                    </div>
+                    <input type="text" name="username" id="username" value="{{ current_user.username }}" required
+                        class="block w-full pl-10 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm text-slate-200 placeholder-slate-500 transition-colors">
+                </div>
+                <p class="mt-1 text-xs text-slate-500">Username digunakan untuk login.</p>
+            </div>
+
+            <div class="border-t border-slate-700 pt-4">
+                <h3 class="text-sm font-semibold text-slate-300 mb-4">Ganti Password</h3>
+                
+                <!-- New Password -->
+                <div class="mb-4">
+                    <label for="new_password" class="block text-sm font-medium text-slate-400 mb-2">Password Baru (Opsional)</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="bi bi-key text-slate-500"></i>
+                        </div>
+                        <input type="password" name="new_password" id="new_password" placeholder="Kosongkan jika tidak ingin mengganti"
+                            class="block w-full pl-10 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm text-slate-200 placeholder-slate-500 transition-colors">
+                    </div>
+                </div>
+
+                <!-- Confirm New Password -->
+                <div>
+                    <label for="confirm_password" class="block text-sm font-medium text-slate-400 mb-2">Konfirmasi Password Baru</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="bi bi-check2-circle text-slate-500"></i>
+                        </div>
+                        <input type="password" name="confirm_password" id="confirm_password" placeholder="Ulangi password baru"
+                            class="block w-full pl-10 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm text-slate-200 placeholder-slate-500 transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-700 pt-6 mt-6">
+                <!-- Current Password (Required) -->
+                <div class="bg-slate-800/50 p-4 rounded-lg border border-slate-700/50">
+                    <label for="current_password" class="block text-sm font-medium text-slate-300 mb-2">
+                        Password Saat Ini <span class="text-red-400">*</span>
+                    </label>
+                    <p class="text-xs text-slate-500 mb-3">Demi keamanan, masukkan password Anda saat ini untuk menyimpan perubahan.</p>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="bi bi-lock-fill text-slate-400"></i>
+                        </div>
+                        <input type="password" name="current_password" id="current_password" required
+                            class="block w-full pl-10 pr-3 py-2.5 bg-slate-800 border border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:text-sm text-slate-200 placeholder-slate-500 transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4">
+                <a href="{{ url_for('dashboard.index') }}" class="px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors border border-slate-600">
+                    Batal
+                </a>
+                <button type="submit" class="px-6 py-2 text-sm font-medium text-white bg-gradient-to-r from-primary-600 to-primary-500 hover:from-primary-500 hover:to-primary-400 rounded-lg shadow-lg shadow-primary-900/50 transition-all duration-200 flex items-center gap-2">
+                    <i class="bi bi-save"></i>
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

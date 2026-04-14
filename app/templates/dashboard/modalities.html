@@ -1,0 +1,271 @@
+{% extends "base.html" %}
+
+{% block title %}Modality - DokterTeknoRIS{% endblock %}
+
+{% block page_title %}Manajemen Modality{% endblock %}
+
+{% block content %}
+<div class="card-dark rounded-xl overflow-hidden shadow-lg">
+    <div class="px-5 py-4 border-b border-slate-700/50 flex items-center justify-between">
+        <h5 class="font-semibold text-slate-100">Daftar Modality DICOM</h5>
+        <button onclick="openModal()"
+            class="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors flex items-center gap-2 shadow-lg shadow-primary-900/20">
+            <i class="bi bi-plus-lg"></i>
+            Tambah Modality
+        </button>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-slate-800/50">
+                <tr class="text-left text-slate-400 text-sm">
+                    <th class="px-5 py-3 font-medium">AE Title</th>
+                    <th class="px-5 py-3 font-medium">Nama</th>
+                    <th class="px-5 py-3 font-medium">Tipe</th>
+                    <th class="px-5 py-3 font-medium">IP Address</th>
+                    <th class="px-5 py-3 font-medium">Port</th>
+                    <th class="px-5 py-3 font-medium">Lokasi</th>
+                    <th class="px-5 py-3 font-medium">Query WL</th>
+                    <th class="px-5 py-3 font-medium">Status</th>
+                    <th class="px-5 py-3 font-medium">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="modalitiesTable" class="divide-y divide-slate-700/50">
+                <tr>
+                    <td colspan="9" class="text-center py-8 text-slate-500">
+                        <div
+                            class="inline-block w-6 h-6 border-2 border-slate-600 border-t-primary-500 rounded-full animate-spin">
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add Modality Modal -->
+<div id="modalityModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal()"></div>
+    <div class="absolute inset-0 flex items-center justify-center p-4">
+        <div
+            class="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden relative">
+            <div class="px-6 py-4 border-b border-slate-700 flex items-center justify-between">
+                <h5 class="font-semibold text-slate-100 text-lg">Tambah Modality Baru</h5>
+                <button onclick="closeModal()"
+                    class="p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-700 rounded-lg transition-colors">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            <form id="modalityForm" class="p-6 overflow-y-auto max-h-[calc(90vh-140px)]">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">AE Title *</label>
+                        <input type="text" name="ae_title" required placeholder="MODALITY1" maxlength="16"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Nama Modality *</label>
+                        <input type="text" name="name" required placeholder="CT Scanner Room 1"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Tipe Modality *</label>
+                        <select name="modality_type" required
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                            <option value="">Pilih Tipe</option>
+                            <option value="CT">CT - Computed Tomography</option>
+                            <option value="MR">MR - Magnetic Resonance</option>
+                            <option value="CR">CR - Computed Radiography</option>
+                            <option value="DR">DR - Digital Radiography</option>
+                            <option value="US">US - Ultrasound</option>
+                            <option value="MG">MG - Mammography</option>
+                            <option value="NM">NM - Nuclear Medicine</option>
+                            <option value="PT">PT - PET Scan</option>
+                            <option value="XA">XA - X-Ray Angiography</option>
+                            <option value="RF">RF - Radiofluoroscopy</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">IP Address</label>
+                        <input type="text" name="ip_address" placeholder="192.168.1.100"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Port</label>
+                        <input type="number" name="port" value="104" min="1" max="65535"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Manufacturer</label>
+                        <input type="text" name="manufacturer" placeholder="Siemens, GE, Philips"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Model</label>
+                        <input type="text" name="model" placeholder="Model perangkat"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Lokasi</label>
+                        <input type="text" name="location" placeholder="Ruang Radiologi Lantai 1"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-slate-400 mb-1">Deskripsi</label>
+                        <textarea name="description" rows="2" placeholder="Keterangan tambahan"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg py-2 px-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none"></textarea>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="flex items-center gap-3 cursor-pointer">
+                            <input type="checkbox" name="can_query_worklist" checked
+                                class="w-5 h-5 rounded border-slate-700 bg-slate-900 text-primary-600 focus:ring-primary-500 focus:ring-offset-slate-800">
+                            <span class="text-sm text-slate-400">Dapat Query Worklist</span>
+                        </label>
+                    </div>
+                </div>
+            </form>
+            <div class="px-6 py-4 border-t border-slate-700 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeModal()"
+                    class="px-4 py-2 text-slate-400 hover:text-slate-200 hover:bg-slate-700 rounded-lg font-medium text-sm transition-colors">
+                    Batal
+                </button>
+                <button type="submit" form="modalityForm"
+                    class="bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors shadow-lg shadow-primary-900/20">
+                    Simpan
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        loadModalities();
+        document.getElementById('modalityForm').addEventListener('submit', handleFormSubmit);
+    });
+
+    function openModal() {
+        document.getElementById('modalityModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        document.getElementById('modalityModal').classList.add('hidden');
+        document.body.style.overflow = '';
+        document.getElementById('modalityForm').reset();
+    }
+
+    function loadModalities() {
+        fetch('/api/v1/modalities')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderModalitiesTable(data.data);
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                document.getElementById('modalitiesTable').innerHTML = `
+                    <tr><td colspan="9" class="text-center text-red-400 py-8">Gagal memuat data</td></tr>
+                `;
+            });
+    }
+
+    function renderModalitiesTable(modalities) {
+        const tbody = document.getElementById('modalitiesTable');
+
+        if (modalities.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" class="text-center text-slate-500 py-8">Tidak ada modality terdaftar</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = modalities.map(m => `
+            <tr class="hover:bg-slate-700/50 transition-colors border-b border-slate-700/50 last:border-0">
+                <td class="px-5 py-3"><code class="bg-slate-800 text-slate-300 px-2 py-0.5 rounded text-sm border border-slate-700">${m.ae_title}</code></td>
+                <td class="px-5 py-3 text-slate-200">${m.name}</td>
+                <td class="px-5 py-3"><span class="bg-primary-500/10 text-primary-400 border border-primary-500/20 px-2 py-0.5 rounded text-sm font-medium">${m.modality_type}</span></td>
+                <td class="px-5 py-3 text-slate-400">${m.ip_address || '-'}</td>
+                <td class="px-5 py-3 text-slate-400">${m.port}</td>
+                <td class="px-5 py-3 text-slate-400">${m.location || '-'}</td>
+                <td class="px-5 py-3">${m.can_query_worklist ?
+                '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-xs font-medium">Ya</span>' :
+                '<span class="bg-slate-800 text-slate-500 border border-slate-700 px-2 py-0.5 rounded text-xs font-medium">Tidak</span>'}</td>
+                <td class="px-5 py-3">${m.is_active ?
+                '<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded text-xs font-medium">Aktif</span>' :
+                '<span class="bg-slate-800 text-slate-500 border border-slate-700 px-2 py-0.5 rounded text-xs font-medium">Nonaktif</span>'}</td>
+                <td class="px-5 py-3">
+                    <button onclick="deleteModality(${m.id})" class="p-2 text-slate-500 hover:text-red-400 hover:bg-red-500/10 rounded-lg transition-colors">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        data.can_query_worklist = formData.has('can_query_worklist');
+        data.port = parseInt(data.port) || 104;
+
+        fetch('/api/v1/modalities', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Basic ' + btoa('admin:admin123')
+            },
+            body: JSON.stringify(data)
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal();
+                    loadModalities();
+                    showToast('Modality berhasil ditambahkan!', 'success');
+                } else {
+                    showToast('Error: ' + data.message, 'error');
+                }
+            })
+            .catch(err => {
+                console.error('Error:', err);
+                showToast('Gagal menyimpan modality', 'error');
+            });
+    }
+
+    function deleteModality(id) {
+        if (!confirm('Hapus modality ini?')) return;
+
+        fetch(`/api/v1/modalities/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': 'Basic ' + btoa('admin:admin123')
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    loadModalities();
+                    showToast('Modality berhasil dihapus', 'success');
+                } else {
+                    showToast('Error: ' + data.message, 'error');
+                }
+            });
+    }
+
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `fixed bottom-4 right-4 px-4 py-3 rounded-lg shadow-lg z-50 transition-all transform translate-y-0 ${type === 'success' ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'
+            }`;
+        toast.innerHTML = `<div class="flex items-center gap-2"><i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>${message}</div>`;
+        document.body.appendChild(toast);
+
+        setTimeout(() => {
+            toast.classList.add('translate-y-full', 'opacity-0');
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{
+    "Name": "DokterTeknoRIS Orthanc",
+    "DicomAet": "ORTHANC",
+    "DicomPort": 4242,
+    "HttpPort": 8042,
+    "StorageDirectory": "/var/lib/orthanc/db",
+    "IndexDirectory": "/var/lib/orthanc/db",
+    "RemoteAccessAllowed": true,
+    "AuthenticationEnabled": true,
+    "RegisteredUsers": {
+        "orthanc": "orthanc"
+    },
+    "DicomAlwaysAllowStore": true,
+    "DicomAlwaysAllowFind": true,
+    "DicomAlwaysAllowGet": true,
+    "DicomAlwaysAllowMove": true,
+    "DicomCheckCalledAet": false,
+    "UnknownSopClassAccepted": true,
+    "DicomModalities": {
+        "ORTHANC": [
+            "ORTHANC",
+            "100.82.224.3",
+            4343
+        ]
+    },
+    "OrthancPeers": {
+        "ORTHANC_RSB": {
+            "Url": "http://100.70.177.31:8042"
+        }
+    },
+    "Plugins": [
+        "/usr/share/orthanc/plugins",
+        "/usr/local/share/orthanc/plugins"
+    ],
+    "Worklists": {
+        "Enable": true,
+        "Database": "/worklists",
+        "FilterIssuerAet": false
+    },
+    "DicomWeb": {
+        "Enable": true,
+        "Root": "/dicom-web/",
+        "EnableWado": true,
+        "WadoRoot": "/wado",
+        "Ssl": false,
+        "QidoCaseSensitive": false,
+        "Host": "0.0.0.0"
+    },
+    "StoneWebViewer": {
+        "Enable": true,
+        "DateFormat": "DD/MM/YYYY",
+        "ShowInfoPanel": true,
+        "MaxImagesInTimeline": 100,
+        "DownloadAsJpegQuality": 90
+    },
+    "LuaScripts": [
+        "/etc/orthanc/scripts/webhook.lua"
+    ]
+}

@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # Flask API Server
+  app:
+    build: ..
+    container_name: dokterteknoris-app
+    restart: always
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - orthanc
+    volumes:
+      - ../worklists:/worklists
+      - ris-network
+      - dicom-network
+
+  # DICOM Router Satu Sehat
+  dicom-router:
+    image: registry.dto.kemkes.go.id/pub/dicom-router:latest
+    container_name: dicom-router
+    restart: always
+    ports:
+      - "11112:11112" # DICOM protocol port
+      - "8080:8080" # Web interface port
+    env_file:
+      - .env
+    environment:
+      - ORG_ID=${SATUSEHAT_ORG_ID}
+      - CLIENT=${SATUSEHAT_CLIENT_ID}
+      - SECRET=${SATUSEHAT_CLIENT_SECRET}
+      - URL=${SATUSEHAT_AUTH_URL}
+      - DICOM_ROUTER_HOST=0.0.0.0
+      - DICOM_ROUTER_PORT=11112
+    volumes:
+      - router-data:/app/data
+      - router-logs:/app/logs
+    networks:
+      - ris-network
+      - dicom-network
+
+  # PostgreSQL Database
+  db:
+    image: postgres:15-alpine
+    container_name: dokterteknoris-db
+    restart: always
+    env_file:
+      - .env
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - ris-network
+
+  # Orthanc DICOM Server
+  orthanc:
+    image: jodogne/orthanc-plugins:latest
+    container_name: dokterteknoris-orthanc
+    restart: always
+    ports:
+      - "8042:8042" # HTTP API
+      - "4242:4242" # DICOM
+    env_file:
+      - .env
+    volumes:
+      - orthanc-db:/var/lib/orthanc/db
+      - ../worklists:/worklists
+      - ../orthanc/orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ../orthanc/scripts:/etc/orthanc/scripts:ro
+    networks:
+      - ris-network
+
+networks:
+  ris-network:
+    driver: bridge
+  dicom-network:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  orthanc-db:
+  router-data:
+  router-logs:

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}View Study - DokterTeknoRIS{% endblock %}
+
+{% block head %}
+<style>
+    /* Content wrapper fills remaining height */
+    main {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        max-height: 100vh;
+        overflow: hidden;
+    }
+
+    /* Hide header on this page for more space */
+    header {
+        display: none !important;
+    }
+
+    /* Adjust padding for this page */
+    .p-6 {
+        padding: 0 !important;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="flex flex-col h-full bg-black">
+    <!-- Toolbar -->
+    <div class="bg-slate-900 border-b border-slate-700 h-14 flex items-center justify-between px-4 shrink-0">
+        <div class="flex items-center gap-4">
+            <a href="{{ url_for('dashboard.viewer') }}"
+                class="text-slate-400 hover:text-white transition-colors flex items-center gap-2 text-sm font-medium">
+                <i class="bi bi-arrow-left"></i>
+                Kembali
+            </a>
+            <div class="h-6 w-px bg-slate-700"></div>
+            <div>
+                <h1 class="text-slate-200 font-medium text-sm">{{ study.patient_name }}</h1>
+                <div class="flex items-center gap-3 text-xs text-slate-500">
+                    <span>{{ study.patient_id }}</span>
+                    <span>&bull;</span>
+                    <span>{{ study.study_date[6:8] }}-{{ study.study_date[4:6] }}-{{ study.study_date[:4] }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <form action="{{ url_for('dashboard.manual_watermark', study_id=study_id) }}" method="POST" class="inline"
+                onsubmit="return confirm('Apply watermark manually? This will create a NEW series with watermarks.')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit"
+                    class="text-slate-400 hover:text-white transition-colors text-sm font-medium flex items-center gap-2"
+                    title="Manual Watermark">
+                    <i class="bi bi-droplet-half"></i> Watermark
+                </button>
+            </form>
+            <div class="h-6 w-px bg-slate-700"></div>
+            <a href="{{ viewer_url }}" target="_blank" class="text-slate-400 hover:text-primary-400 transition-colors"
+                title="Buka di tab baru">
+                <i class="bi bi-box-arrow-up-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Viewer Iframe -->
+    <div class="flex-1 relative bg-black">
+        <iframe src="{{ viewer_url }}" class="absolute inset-0 w-full h-full border-0" allowfullscreen>
+        </iframe>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Hide standard layout elements that take up space
+    document.addEventListener('DOMContentLoaded', function () {
+        // Any specific JS for viewer
+        // Force sidebar closed on load for maximum space
+        const sidebar = document.getElementById('sidebar');
+        if (sidebar && !sidebar.classList.contains('-translate-x-full')) {
+            // Only on mobile or check screen width? 
+            // Let's leave sidebar state as is for now, user can toggle it.
+        }
+    });
+
+    // Handle escape key to go back
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            window.location.href = "{{ url_for('dashboard.viewer') }}";
+        }
+    });
+</script>
+{% endblock %}

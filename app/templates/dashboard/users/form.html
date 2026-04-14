@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - DokterTeknoRIS{% endblock %}
+
+{% block content %}
+<div class="px-6 py-6 max-w-4xl mx-auto">
+    <div class="mb-6 flex items-center gap-4">
+        <a href="{{ url_for('dashboard.users') }}"
+            class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+            <i class="bi bi-arrow-left text-lg"></i>
+        </a>
+        <div>
+            <h1 class="text-2xl font-bold text-slate-100">{{ title }}</h1>
+            <p class="text-slate-400 mt-1">Isi informasi user dan hak akses</p>
+        </div>
+    </div>
+
+    <form method="POST" class="space-y-6">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Basic Info -->
+            <div class="bg-slate-800 p-6 rounded-xl border border-slate-700 h-fit">
+                <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="bi bi-person-badge text-primary-400"></i> Informasi Dasar
+                </h3>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Username</label>
+                        <input type="text" name="username" value="{{ user.username if user else '' }}" required
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 placeholder-slate-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Nama Lengkap</label>
+                        <input type="text" name="full_name" value="{{ user.full_name if user else '' }}"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 placeholder-slate-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">
+                            Password {{ '(Kosongkan jika tidak diubah)' if user else '' }}
+                        </label>
+                        <input type="password" name="password" {{ 'required' if not user else '' }}
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500 placeholder-slate-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-1">Role</label>
+                        <select name="role" id="roleSelect" onchange="togglePermissions()"
+                            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2.5 text-slate-100 focus:outline-none focus:border-primary-500 focus:ring-1 focus:ring-primary-500">
+                            <option value="operator" {{ 'selected' if user and user.role=='operator' else '' }}>Operator
+                            </option>
+                            <option value="admin" {{ 'selected' if user and user.role=='admin' else '' }}>Admin
+                                (Superuser)</option>
+                        </select>
+                        <p class="text-xs text-slate-500 mt-1">Admin memiliki akses penuh ke semua menu.</p>
+                    </div>
+
+                    <div class="flex items-center gap-2 mt-2">
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" name="is_active" class="sr-only peer" {{ 'checked' if not user or
+                                user.is_active else '' }}>
+                            <div
+                                class="w-11 h-6 bg-slate-700 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary-800 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-600">
+                            </div>
+                            <span class="ml-3 text-sm font-medium text-slate-300">Akun Aktif</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Permissions -->
+            <div id="permissionsPanel"
+                class="bg-slate-800 p-6 rounded-xl border border-slate-700 h-fit {{ 'opacity-50 pointer-events-none' if user and user.role == 'admin' else '' }}">
+                <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                    <i class="bi bi-shield-lock text-primary-400"></i> Hak Akses Menu
+                </h3>
+                <p class="text-sm text-slate-400 mb-4">Pilih menu yang dapat diakses oleh user ini.</p>
+
+                <div class="space-y-3">
+                    {% set current_permissions = user.menu_permissions if user and user.menu_permissions else [] %}
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="dashboard" checked disabled
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Dashboard (Default)</span>
+                    </label>
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="worklists" {{ 'checked' if 'worklists' in
+                            current_permissions else '' }}
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Daftar Worklist</span>
+                    </label>
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="patients" {{ 'checked' if 'patients' in
+                            current_permissions else '' }}
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Data Pasien</span>
+                    </label>
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="studies" {{ 'checked' if 'studies' in
+                            current_permissions else '' }}
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Jenis Pemeriksaan</span>
+                    </label>
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="modalities" {{ 'checked' if 'modalities' in
+                            current_permissions else '' }}
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Modalitas</span>
+                    </label>
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="convert_image" {{ 'checked' if 'convert_image'
+                            in current_permissions else '' }}
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Convert Image / Kirim Router</span>
+                    </label>
+
+                    <label
+                        class="flex items-center p-3 rounded-lg border border-slate-700 hover:bg-slate-700/50 cursor-pointer transition-colors">
+                        <input type="checkbox" name="permissions" value="settings" {{ 'checked' if 'settings' in
+                            current_permissions else '' }}
+                            class="w-4 h-4 text-primary-600 bg-slate-900 border-slate-600 rounded focus:ring-primary-600 focus:ring-offset-slate-800">
+                        <span class="ml-3 text-sm font-medium text-slate-200">Pengaturan (Router, Transfer,
+                            Config)</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3 mt-6 pt-6 border-t border-slate-800">
+            <a href="{{ url_for('dashboard.users') }}"
+                class="px-5 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 transition-colors font-medium">
+                Batal
+            </a>
+            <button type="submit"
+                class="px-5 py-2.5 rounded-lg bg-primary-600 hover:bg-primary-500 text-white shadow-lg shadow-primary-900/20 transition-all font-medium">
+                Simpan
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    function togglePermissions() {
+        const role = document.getElementById('roleSelect').value;
+        const panel = document.getElementById('permissionsPanel');
+
+        if (role === 'admin') {
+            panel.classList.add('opacity-50', 'pointer-events-none');
+        } else {
+            panel.classList.remove('opacity-50', 'pointer-events-none');
+        }
+    }
+</script>
+{% endblock %}
